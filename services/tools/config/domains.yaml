@@ -1,0 +1,20 @@
+# M5 allow-list. Only these hosts can be reached from the cluster (and only through M5).
+# kind:
+#   api  - official API; its terms of use govern access (robots.txt targets crawlers, not API clients)
+#   web  - plain web page/file; robots.txt is checked before every fetch
+#   llm  - hosted language model provider, only reachable through POST /llm
+# rate_per_sec is a per-domain token bucket; burst is the bucket size.
+version: d1
+domains:
+  hn.algolia.com:               { kind: api, rate_per_sec: 2.0, burst: 4, cache_ttl_s: 21600 }
+  hacker-news.firebaseio.com:   { kind: api, rate_per_sec: 5.0, burst: 10, cache_ttl_s: 21600 }
+  api.github.com:               { kind: api, rate_per_sec: 0.4, burst: 2, cache_ttl_s: 86400, auth: github,
+                                  rate_per_sec_unauth: 0.15 }
+  yc-oss.github.io:             { kind: web, rate_per_sec: 1.0, burst: 2, cache_ttl_s: 86400 }
+  www.reddit.com:               { kind: api, rate_per_sec: 0.5, burst: 1, cache_ttl_s: 3600 }
+  oauth.reddit.com:             { kind: api, rate_per_sec: 1.0, burst: 2, cache_ttl_s: 21600, auth: reddit }
+  api.producthunt.com:          { kind: api, rate_per_sec: 0.5, burst: 2, cache_ttl_s: 21600, auth: producthunt }
+  api.groq.com:                 { kind: llm, rate_per_sec: 0.5, burst: 2 }
+  generativelanguage.googleapis.com: { kind: llm, rate_per_sec: 0.25, burst: 2 }
+  api.anthropic.com:            { kind: llm, rate_per_sec: 1.0, burst: 4 }
+  api.openai.com:               { kind: llm, rate_per_sec: 1.0, burst: 4 }
