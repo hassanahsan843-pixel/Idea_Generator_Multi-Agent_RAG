@@ -1,0 +1,16 @@
+# Root kustomization: `kubectl apply -k .`
+# It sits at the repo root so config/*.yaml stays the single source of truth for the ConfigMaps
+# (kustomize refuses to load files from outside its own folder).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: idea-validator
+resources:
+  - k8s/base
+  - k8s/infra
+configMapGenerator:
+  - name: verdict-rules
+    files: [config/weights.yaml, config/thresholds.yaml]
+  - name: budgets
+    files: [config/budgets.yaml]
+  - name: postgres-init
+    files: [scripts/postgres-init.sql]

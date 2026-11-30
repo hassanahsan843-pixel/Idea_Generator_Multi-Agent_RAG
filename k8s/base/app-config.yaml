@@ -1,0 +1,20 @@
+# Non-secret settings shared by services. Secrets come from `app-secrets` (scripts/create_secrets.sh).
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: app-config }
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: ideas
+  POSTGRES_USER: ideas
+  KB_DB: kb
+  REDIS_URL: redis://redis:6379/0
+  QDRANT_URL: http://qdrant:6333
+  TOOLS_URL: http://tools:8000
+  KB_URL: http://kb:8000
+  INGEST_URL: http://ingest:8000
+  ANALYST_URL: http://analyst:8000
+  CRITIC_URL: http://critic:8000
+  SCORER_URL: http://scorer:8000
+  VERDICT_URL: http://verdict:8000
+  AGENTOPS_URL: http://agentops:8000
