@@ -1,4 +1,5 @@
 import pytest
+
 from src.store import DbSink, metadata
 from src.toolclient import SourceError
 

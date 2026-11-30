@@ -54,7 +54,8 @@ class DbSink:
         ins = (postgresql.insert if self.engine.dialect.name == "postgresql" else sqlite.insert)(raw_items)
         stmt = ins.values(rows).on_conflict_do_nothing(index_elements=["source", "external_id"])
         with self.engine.begin() as conn:
-            return conn.execute(stmt).rowcount or 0
+            # count RETURNING rows: rowcount is -1 for batched multi-row inserts on Postgres
+            return len(conn.execute(stmt.returning(raw_items.c.id)).all())
 
     def ping(self) -> bool:
         with self.engine.connect() as c:
