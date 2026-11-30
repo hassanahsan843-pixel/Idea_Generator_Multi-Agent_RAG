@@ -1,0 +1,10 @@
+# Verdict thresholds (Desc §5.3). Starting values; tuned per Guide §10.
+version: t1
+T_go: 70
+T_no: 50
+floor: 1.5                # applies to the first five dimensions
+min_confidence: 0.5
+evidence_gate: { min_sources: 3, min_platforms: 2 }
+duplicate_gate: { min_differentiation_override: 3 }
+challenge: { penalty_per_objection: 0.5, max_penalty: 1.0, confidence_penalty: 0.1 }
+sensitivity: { weight_delta_pct: 20, score_delta: 1.0 }

@@ -1,0 +1,14 @@
+# Per-run budgets enforced by M3 and M5. Over budget = stop and ask the user (U4).
+version: b1
+per_run:
+  max_tokens: 60000
+  max_pages: 40
+  max_steps: 80
+  max_cost_usd: 0.05
+deep_search:
+  requires_approval: true
+debate:
+  max_rounds: 3
+retries:
+  max_attempts: 2
+  timeout_s: 30
