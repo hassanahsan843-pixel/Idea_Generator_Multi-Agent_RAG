@@ -1,7 +1,6 @@
 import asyncio
 
 import pytest
-
 from src.ratelimit import RateLimited, TokenBucket
 
 
