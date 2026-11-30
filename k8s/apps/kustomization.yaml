@@ -6,3 +6,4 @@ resources:
   - ingest.yaml
   - kb.yaml
   - analyst.yaml
+  - critic.yaml
