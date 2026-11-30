@@ -1,0 +1,137 @@
+# M4 Scouts: an on-demand API (deep search, after user approval) + scheduled CronJobs per source.
+# No internet egress: every request goes through the tool layer (TOOLS_URL).
+apiVersion: v1
+kind: Service
+metadata: { name: scouts, labels: { app: scouts } }
+spec:
+  selector: { app: scouts }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: scouts, labels: { app: scouts, module: m4 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: scouts } }
+  template:
+    metadata:
+      labels: { app: scouts, module: m4 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: scouts
+          image: localhost:5001/scouts:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets, optional: true }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 25m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: scout-hn, labels: { app: scout-cron, module: m4 } }
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata: { labels: { app: scout-cron, module: m4 } }
+        spec:
+          restartPolicy: OnFailure
+          securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+          containers:
+            - name: scout
+              image: localhost:5001/scouts:dev
+              command: ["python", "-m", "src.cli", "--source", "hn", "--limit", "300"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets, optional: true }
+              resources:
+                requests: { cpu: 25m, memory: 96Mi }
+                limits: { cpu: 300m, memory: 256Mi }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: scout-github, labels: { app: scout-cron, module: m4 } }
+spec:
+  schedule: "30 3 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata: { labels: { app: scout-cron, module: m4 } }
+        spec:
+          restartPolicy: OnFailure
+          securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+          containers:
+            - name: scout
+              image: localhost:5001/scouts:dev
+              command: ["python", "-m", "src.cli", "--source", "github", "--limit", "300"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets, optional: true }
+              resources:
+                requests: { cpu: 25m, memory: 96Mi }
+                limits: { cpu: 300m, memory: 256Mi }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: scout-yc, labels: { app: scout-cron, module: m4 } }
+spec:
+  schedule: "0 4 * * 1"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata: { labels: { app: scout-cron, module: m4 } }
+        spec:
+          restartPolicy: OnFailure
+          securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+          containers:
+            - name: scout
+              image: localhost:5001/scouts:dev
+              command: ["python", "-m", "src.cli", "--source", "yc", "--limit", "400"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets, optional: true }
+              resources:
+                requests: { cpu: 25m, memory: 96Mi }
+                limits: { cpu: 300m, memory: 256Mi }
+---
+# Needs REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET in app-secrets. Unsuspend once they exist.
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: scout-reddit, labels: { app: scout-cron, module: m4 } }
+spec:
+  schedule: "0 */12 * * *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata: { labels: { app: scout-cron, module: m4 } }
+        spec:
+          restartPolicy: OnFailure
+          securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+          containers:
+            - name: scout
+              image: localhost:5001/scouts:dev
+              command: ["python", "-m", "src.cli", "--source", "reddit", "--limit", "300"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets, optional: true }
+              resources:
+                requests: { cpu: 25m, memory: 96Mi }
+                limits: { cpu: 300m, memory: 256Mi }
