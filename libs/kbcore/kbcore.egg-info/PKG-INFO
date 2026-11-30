@@ -1,9 +1,0 @@
-Metadata-Version: 2.4
-Name: kbcore
-Version: 0.1.0
-Summary: Shared knowledge-base core (tables, Qdrant REST client, embeddings) for M6, M6i, M7
-Requires-Python: >=3.12
-Requires-Dist: sqlalchemy==2.0.58
-Requires-Dist: psycopg[binary]==3.3.9
-Requires-Dist: httpx==0.29.0
-Requires-Dist: fastembed==0.9.1

@@ -1,4 +1,0 @@
-sqlalchemy==2.0.58
-psycopg[binary]==3.3.9
-httpx==0.29.0
-fastembed==0.9.1
