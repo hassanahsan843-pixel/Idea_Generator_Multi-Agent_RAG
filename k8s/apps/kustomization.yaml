@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - tools.yaml
   - scouts.yaml
+  - ingest.yaml

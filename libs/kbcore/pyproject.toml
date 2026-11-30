@@ -1,0 +1,18 @@
+[project]
+name = "kbcore"
+version = "0.1.0"
+description = "Shared knowledge-base core (tables, Qdrant REST client, embeddings) for M6, M6i, M7"
+requires-python = ">=3.12"
+dependencies = [
+  "sqlalchemy==2.0.58",
+  "psycopg[binary]==3.3.9",
+  "httpx==0.29.0",
+  "fastembed==0.9.1",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["kbcore"]

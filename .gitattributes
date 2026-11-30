@@ -2,3 +2,4 @@
 *.pdf binary
 *.png binary
 *.gguf binary
+*.gz binary
