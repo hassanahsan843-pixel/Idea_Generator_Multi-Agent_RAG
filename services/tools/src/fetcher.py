@@ -48,9 +48,12 @@ class ToolLayer:
             return rule.rate_per_sec_unauth
         return rule.rate_per_sec
 
+    def _burst(self, rule: DomainRule) -> int:
+        return 1 if rule.auth == "github" and not self.s.github_token else rule.burst
+
     async def _take_token(self, rule: DomainRule) -> None:
         try:
-            await self.limiter.bucket(rule.host, self._rate(rule), rule.burst).acquire(self.s.max_rate_wait_s)
+            await self.limiter.bucket(rule.host, self._rate(rule), self._burst(rule)).acquire(self.s.max_rate_wait_s)
         except RateLimited as e:
             raise ToolError("rate_limited", 429, str(e)) from e
 
@@ -105,11 +108,15 @@ class ToolLayer:
                 if last_attempt:
                     raise ToolError("upstream_timeout", 504, f"{type(e).__name__}: {e}") from e
             else:
-                if resp.status_code not in RETRY_STATUS or last_attempt:
+                quota_hit = resp.status_code in (403, 429) and resp.headers.get("x-ratelimit-remaining") == "0"
+                if (resp.status_code not in RETRY_STATUS and not quota_hit) or last_attempt:
                     return resp, retries
                 ra = resp.headers.get("Retry-After", "")
+                reset = resp.headers.get("x-ratelimit-reset", "")
                 if ra.isdigit():
                     delay = min(float(ra), 30.0)
+                elif quota_hit and reset.isdigit():  # GitHub-style quota: wait until the window resets
+                    delay = min(max(1.0, float(reset) - time.time() + 1), 65.0)
             retries += 1
             await self.sleep(delay)
 
