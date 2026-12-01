@@ -1,0 +1,29 @@
+# Local Jenkins. Start with scripts/jenkins-up.sh (it writes the kubeconfig secret first).
+# - Docker socket: Jenkins builds and pushes images with the host Docker daemon.
+# - Network `kind`: reaches the cluster API at idea-control-plane:6443.
+name: idea-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: idea-jenkins:2.479.3
+    container_name: idea-jenkins
+    restart: unless-stopped
+    ports: ["8090:8080"]
+    group_add: ["0"]            # Docker Desktop's socket is root-group owned
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?set JENKINS_ADMIN_PASSWORD in .env}
+      JENKINS_REPO_URL: ${JENKINS_REPO_URL:-https://github.com/hassanahsan843-pixel/Idea_Generator_Multi-Agent_RAG.git}
+      JENKINS_BRANCH: ${JENKINS_BRANCH:-*/main}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${JENKINS_KUBECONFIG:?run scripts/jenkins-up.sh}:/run/secrets/kubeconfig:ro
+    networks: [kind]
+
+volumes:
+  jenkins_home:
+
+networks:
+  kind:
+    external: true

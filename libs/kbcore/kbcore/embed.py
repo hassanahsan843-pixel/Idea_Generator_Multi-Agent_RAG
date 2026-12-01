@@ -55,7 +55,8 @@ def embed_sparse_query(text: str) -> dict:
 
 
 def rerank(query: str, docs: list[str]) -> list[float]:
-    return [float(s) for s in reranker().rerank(query, docs)]
+    # batch 8: measured peak 669 MiB vs 2,181 MiB at the default 64 (eval Job was OOM-killed at 2 GiB)
+    return [float(s) for s in reranker().rerank(query, docs, batch_size=8)]
 
 
 def warm_up(with_reranker: bool = True) -> None:

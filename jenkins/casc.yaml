@@ -1,0 +1,57 @@
+# Jenkins configuration as code. Secrets come from the environment / mounted files, never from git:
+#   JENKINS_ADMIN_PASSWORD  (in your local .env)
+#   /run/secrets/kubeconfig (kind kubeconfig, written by scripts/jenkins-up.sh outside the repo)
+jenkins:
+  systemMessage: "Idea Validator delivery pipeline (CS4032). Configured as code: jenkins/casc.yaml"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - file:
+              id: kubeconfig-kind
+              description: kind cluster kubeconfig (internal address, for the Jenkins container)
+              fileName: kubeconfig
+              secretBytes: "${readFileBase64:/run/secrets/kubeconfig}"
+
+unclassified:
+  location:
+    url: http://localhost:8090/
+
+jobs:
+  - script: |
+      pipelineJob('idea-validator') {
+        description('Build, tag by commit SHA, push, deploy to kind, smoke test; nightly evaluation.')
+        properties {
+          pipelineTriggers {
+            triggers {
+              // A GitHub webhook cannot reach a laptop (Guide §8.2): poll the repository instead.
+              pollSCM { scmpoll_spec('H/2 * * * *') }
+              // Nightly run: the Jenkinsfile runs the evaluation stage only for timer-triggered builds.
+              cron { spec('H 2 * * *') }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${JENKINS_REPO_URL}') }
+                branch('${JENKINS_BRANCH}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      }
