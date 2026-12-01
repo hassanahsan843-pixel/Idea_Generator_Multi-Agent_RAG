@@ -6,7 +6,7 @@ name: idea-jenkins
 services:
   jenkins:
     build: .
-    image: idea-jenkins:2.479.3
+    image: idea-jenkins:2.541.3
     container_name: idea-jenkins
     restart: unless-stopped
     ports: ["8090:8080"]

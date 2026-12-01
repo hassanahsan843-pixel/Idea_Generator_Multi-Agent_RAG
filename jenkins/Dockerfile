@@ -1,6 +1,6 @@
 # Jenkins for the delivery pipeline (Guide §8.2): Docker CLI (talks to the host daemon), kubectl, git,
 # plugins pre-installed, configured as code (casc.yaml). Built and run by jenkins/docker-compose.yml.
-FROM jenkins/jenkins:2.479.3-lts-jdk17
+FROM jenkins/jenkins:2.541.3-lts-jdk21
 
 USER root
 ARG KUBECTL_VERSION=v1.31.4
