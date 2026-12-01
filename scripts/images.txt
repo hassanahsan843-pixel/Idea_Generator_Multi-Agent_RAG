@@ -1,0 +1,8 @@
+# One line per module image: name | Dockerfile | build context. Used by push_images.sh, Jenkins and CI.
+# Add a line when a module gets its Dockerfile.
+tools     | services/tools/Dockerfile     | services/tools
+scouts    | services/scouts/Dockerfile    | services/scouts
+ingestion | jobs/ingestion/Dockerfile     | .
+kb        | services/kb/Dockerfile        | .
+analyst   | services/analyst/Dockerfile   | .
+critic    | services/critic/Dockerfile    | services/critic

@@ -177,8 +177,12 @@ class Ingestor:
         stats.card_ids.extend(c["id"] for c, _ in new_cards)
 
     def _write(self, new_cards: list[tuple[dict, np.ndarray]], new_sources: list[dict]) -> None:
+        """Vectors first, rows second. Qdrant upserts are idempotent, and a card only counts as ingested once its
+        Postgres row exists, so a crash between the two steps is repaired by simply running again.
+        (The opposite order lost one batch of vectors when a pod was OOM-killed.)"""
         all_chunks = [ch for c, _ in new_cards for ch in chunk(c)]
         if new_cards:
+            self._index(new_cards, all_chunks)
             with self.engine.begin() as conn:
                 conn.execute(self._ins(cards).values([c for c, _ in new_cards]).on_conflict_do_nothing())
                 conn.execute(self._ins(chunks).values(all_chunks).on_conflict_do_nothing())
@@ -186,8 +190,8 @@ class Ingestor:
             with self.engine.begin() as conn:
                 conn.execute(self._ins(card_sources).values(new_sources).on_conflict_do_nothing(
                     index_elements=["card_id", "url"]))
-        if not new_cards:
-            return
+
+    def _index(self, new_cards: list[tuple[dict, np.ndarray]], all_chunks: list[dict]) -> None:
         by_id = {c["id"]: c for c, _ in new_cards}
         texts = [ch["text"] for ch in all_chunks]
         dense, sparse = self.emb.dense(texts), self.emb.sparse(texts)
@@ -201,6 +205,23 @@ class Ingestor:
             "payload": {"card_id": c["id"], "source": c["source"], "kind": c["kind"], "name": c["name"],
                         "published_ts": _ts(c.get("published_at"))},
         } for c, v in new_cards])
+
+    def repair(self) -> int:
+        """Re-index cards that exist in Postgres but have no vector in Qdrant. Returns how many were fixed."""
+        self.q.ensure_collections()
+        indexed = {p["payload"]["card_id"] for p in self.q.scroll(CARDS)}
+        with self.engine.connect() as conn:
+            rows = [dict(r._mapping) for r in conn.execute(select(cards))]
+        todo = [r for r in rows if r["id"] not in indexed]
+        for i in range(0, len(todo), BATCH):
+            part = todo[i:i + BATCH]
+            vecs = np.asarray(self.emb.dense([card_vector_text(c) for c in part]), dtype=np.float32)
+            self._index(list(zip(part, vecs, strict=True)), [ch for c in part for ch in chunk(c)])
+        if todo:
+            multi = self._multi_platform_cards()
+            if multi:
+                self._refresh_platforms(multi)
+        return len(todo)
 
     @staticmethod
     def _payload(c: dict, ch: dict) -> dict[str, Any]:

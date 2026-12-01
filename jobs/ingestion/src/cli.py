@@ -6,6 +6,7 @@
     python -m src.cli load-snapshot --path data/snapshots/cards.jsonl.gz
     python -m src.cli load-raw --path data/raw/items.jsonl   # raw JSONL from the scouts' jsonl sink
     python -m src.cli stats
+    python -m src.cli repair                      # re-index cards missing from Qdrant
 """
 
 import argparse
@@ -76,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     lr = sub.add_parser("load-raw")
     lr.add_argument("--path", required=True)
     sub.add_parser("stats")
+    sub.add_parser("repair", help="re-index cards that have no vectors in Qdrant")
     rs = sub.add_parser("reset", help="delete all cards + vectors and mark raw items unprocessed")
     rs.add_argument("--yes", action="store_true", required=True)
     a = p.parse_args(argv)
@@ -95,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"snapshot: {st.processed} cards read, {st.added} added")
     elif a.cmd == "load-raw":
         print(f"inserted {load_raw(engine, Path(a.path))} raw items")
+    elif a.cmd == "repair":
+        print(f"repaired {Ingestor(engine, q).repair()} cards")
     elif a.cmd == "stats":
         print(json.dumps(stats(engine, q), indent=2))
     elif a.cmd == "reset":
