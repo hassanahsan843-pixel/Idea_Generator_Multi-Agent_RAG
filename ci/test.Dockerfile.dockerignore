@@ -1,0 +1,12 @@
+# Context rules for ci/test.Dockerfile only (unlike the root .dockerignore, tests ARE needed here).
+.git
+**/__pycache__
+**/.venv
+**/node_modules
+**/.pytest_cache
+.env
+*.env
+data/raw
+models
+*.gguf
+qdrant_storage

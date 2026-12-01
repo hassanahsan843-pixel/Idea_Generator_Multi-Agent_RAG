@@ -5,3 +5,10 @@ Fill this in as you go (Guide §11.2).
 | Date | Member | Tool | What you asked for | What you changed | Why |
 |---|---|---|---|---|---|
 | 2026-11-30 | Ahsan Khalid | Claude Code | Read project PDFs, write implementation plan, scaffold repo | Reviewed plan and work split | Starting point for both members |
+| 2026-11-30 | Ahsan Khalid | Claude Code | Platform base: kind + Calico script, infra manifests, NetworkPolicies | Checked that policies render; verified on cluster | Calico needed because kindnet ignores NetworkPolicy |
+| 2026-11-30 | Ahsan Khalid | Claude Code | M5 tool layer (allow-list, robots, rate limits, cache, sanitiser, budgets, /llm proxy) | Added GitHub 403-quota retry after a live smoke test failed | Unauthenticated GitHub search limit is 10/min |
+| 2026-11-30 | Ahsan Khalid | Claude Code | M4 scouts for HN, GitHub, YC (+Reddit, Product Hunt) | Fixed duplicate complaints across phrases; inserted-row count via RETURNING | Bugs found by tests and live run |
+| 2026-11-30 | Ahsan Khalid | Claude Code | M6i ingestion pipeline, 2,603 cards | Added HTML-entity cleanup after sampling cards; vectors-before-rows after an OOM kill lost one batch | Data quality and crash safety |
+| 2026-12-01 | Ahsan Khalid | Claude Code | M6 hybrid search + retrieval eval (24 queries) | Relevance labels are AI drafts: we must check them by hand | Guide asks for hand-written labels |
+| 2026-12-01 | Ahsan Khalid | Claude Code | M7 niches, trends, gaps | Clustered products only, per-source trends, need-phrase filter, after three runs gave noisy gaps | First versions split by writing style and produced junk gaps |
+| 2026-12-01 | Ahsan Khalid | Claude Code | M12 critic | Re-calibrated support gate (cross >= -6 OR cosine >= 0.62) after it rejected true abstract claims live | Threshold from paraphrases was too strict |

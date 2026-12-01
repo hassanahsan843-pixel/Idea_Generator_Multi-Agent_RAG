@@ -6,7 +6,11 @@
 **/.pytest_cache
 .env
 *.env
-docs
 data/raw
 models
 *.gguf
+qdrant_storage
+**/tests
+.env.*
+!.env.example
+docs

@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Service
+metadata: { name: qdrant, labels: { app: qdrant } }
+spec:
+  selector: { app: qdrant }
+  ports: [{ port: 6333, name: http }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: qdrant }
+spec:
+  serviceName: qdrant
+  replicas: 1
+  selector: { matchLabels: { app: qdrant } }
+  template:
+    metadata: { labels: { app: qdrant } }
+    spec:
+      securityContext: { runAsUser: 1000, runAsGroup: 2000, fsGroup: 2000 }
+      containers:
+        - name: qdrant
+          image: qdrant/qdrant:v1.12.4-unprivileged
+          ports: [{ containerPort: 6333 }]
+          readinessProbe: { httpGet: { path: /readyz, port: 6333 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /livez, port: 6333 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts: [{ name: data, mountPath: /qdrant/storage }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }
