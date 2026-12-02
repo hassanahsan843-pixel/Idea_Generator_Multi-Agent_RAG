@@ -12,6 +12,8 @@ RUN python -c "from fastembed import TextEmbedding; from fastembed.rerank.cross_
 list(TextEmbedding('BAAI/bge-small-en-v1.5').embed(['x'])); list(TextCrossEncoder('Xenova/ms-marco-MiniLM-L-6-v2').rerank('x', ['y']))"
 
 FROM python:3.12.8-slim
+# Security: pull fixed OS packages (Trivy CRITICAL gate); the base image tag stays pinned
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -u 10001 app
 WORKDIR /app
 COPY --from=build /install /usr/local

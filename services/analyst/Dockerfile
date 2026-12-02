@@ -13,6 +13,8 @@ ENV FASTEMBED_CACHE_PATH=/models
 RUN python -c "from kbcore.embed import warm_up; warm_up(with_reranker=False)"
 
 FROM python:3.12.8-slim
+# Security: pull fixed OS packages (Trivy CRITICAL gate); the base image tag stays pinned
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -u 10001 app
 WORKDIR /app
 COPY --from=build /install /usr/local

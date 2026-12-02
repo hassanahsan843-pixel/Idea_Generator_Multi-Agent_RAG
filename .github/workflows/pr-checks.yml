@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: pip install -r requirements-dev.txt -e libs/common
+      - run: pip install -r requirements-dev.txt -e libs/common types-PyYAML
       - run: ruff check .
       - name: "mypy, each service on its own (every service has a package called src)"
         run: |
@@ -49,6 +49,8 @@ jobs:
         run: |
           pip install -r requirements-dev.txt -e libs/common coverage fakeredis
           case "${{ matrix.dir }}" in services/kb|services/analyst|jobs/ingestion) pip install -e libs/kbcore ;; esac
+          # critic's tests compare its patterns with the tool layer's sanitiser
+          [ "${{ matrix.dir }}" = "services/critic" ] && pip install -r services/tools/requirements.txt || true
           [ -f "${{ matrix.dir }}/requirements.txt" ] && pip install -r "${{ matrix.dir }}/requirements.txt" || true
       - name: unit tests
         working-directory: ${{ matrix.dir }}
