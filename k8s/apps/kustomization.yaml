@@ -11,3 +11,4 @@ resources:
   - profile.yaml
   - validators.yaml
   - ideation.yaml
+  - agentops.yaml

@@ -1,0 +1,68 @@
+# M13 AgenticOps: trace volume, run summaries, registry, drift. Traces are JSON lines on a PVC.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: traces }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: agentops, labels: { app: agentops } }
+spec:
+  selector: { app: agentops }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: agentops, labels: { app: agentops, module: m13 } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }  # one writer on a ReadWriteOnce volume
+  selector: { matchLabels: { app: agentops } }
+  template:
+    metadata:
+      labels: { app: agentops, module: m13 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
+      containers:
+        - name: agentops
+          image: localhost:5001/agentops:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+          env:
+            - { name: TRACE_DIR, value: /data/traces }
+          volumeMounts: [{ name: traces, mountPath: /data/traces }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false }
+      volumes:
+        - name: traces
+          persistentVolumeClaim: { claimName: traces }
+---
+# Drift report after each ingestion (and daily): freshness, coverage, verdict-distribution shift.
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: drift-report, labels: { module: m13 } }
+spec:
+  schedule: "30 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata: { labels: { app: drift-report, module: m13 } }
+        spec:
+          restartPolicy: OnFailure
+          securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+          containers:
+            - name: drift
+              image: localhost:5001/agentops:dev
+              command: ["python", "-c", "import httpx,sys;r=httpx.post('http://agentops:8000/drift/report',timeout=60);print(r.text[:500]);sys.exit(0 if r.is_success else 1)"]
+              resources:
+                requests: { cpu: 20m, memory: 64Mi }
+                limits: { cpu: 200m, memory: 128Mi }
