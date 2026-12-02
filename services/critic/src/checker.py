@@ -44,7 +44,8 @@ def default_scorer() -> Callable[[str, list[str]], list[tuple[float, float]]]:
     def score(claim: str, docs: list[str]) -> list[tuple[float, float]]:
         v = np.array(list(de.embed([claim] + docs)))
         v /= np.linalg.norm(v, axis=1, keepdims=True)
-        return list(zip([float(x) for x in ce.rerank(claim, docs)], [float(x) for x in v[1:] @ v[0]], strict=True))
+        cross = [float(x) for x in ce.rerank(claim, docs, batch_size=8)]  # batch 8 bounds ONNX memory
+        return list(zip(cross, [float(x) for x in v[1:] @ v[0]], strict=True))
 
     return score
 
