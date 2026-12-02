@@ -1,0 +1,59 @@
+# M7 Niche & Trend Analyst: API + daily recompute after ingestion.
+apiVersion: v1
+kind: Service
+metadata: { name: analyst, labels: { app: analyst } }
+spec:
+  selector: { app: analyst }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: analyst, labels: { app: analyst, module: m7 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: analyst } }
+  template:
+    metadata:
+      labels: { app: analyst, module: m7 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: analyst
+          image: localhost:5001/analyst:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          securityContext: { allowPrivilegeEscalation: false }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: analyse-niches, labels: { app: analyst-cron, module: m7 } }
+spec:
+  schedule: "45 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata: { labels: { app: analyst-cron, module: m7 } }
+        spec:
+          restartPolicy: OnFailure
+          securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+          containers:
+            - name: analyse
+              image: localhost:5001/analyst:dev
+              command: ["python", "-m", "src.cli", "analyse"]
+              envFrom:
+                - configMapRef: { name: app-config }
+                - secretRef: { name: app-secrets }
+              resources:
+                requests: { cpu: 500m, memory: 512Mi }
+                limits: { cpu: "2", memory: 1536Mi }
