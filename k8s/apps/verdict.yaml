@@ -1,0 +1,40 @@
+# M11 Verdict Engine: rules come from the verdict-rules ConfigMap (weights, thresholds). 2 replicas.
+apiVersion: v1
+kind: Service
+metadata: { name: verdict, labels: { app: verdict } }
+spec:
+  selector: { app: verdict }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: verdict, labels: { app: verdict, module: m11 } }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: verdict } }
+  template:
+    metadata:
+      labels: { app: verdict, module: m11 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: verdict
+          image: localhost:5001/verdict:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+          env:
+            - { name: CONFIG_DIR, value: /etc/idea-validator }
+          volumeMounts:
+            - { name: rules, mountPath: /etc/idea-validator, readOnly: true }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false }
+      volumes:
+        - name: rules
+          configMap: { name: verdict-rules }

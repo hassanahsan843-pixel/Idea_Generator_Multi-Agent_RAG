@@ -12,4 +12,4 @@ ignore_missing_imports = true
 explicit_package_bases = true
 
 [tool.ruff.lint.isort]
-known-first-party = ["kbcore", "src"]
+known-first-party = ["kbcore", "common", "src"]

@@ -1,0 +1,293 @@
+{
+  "$defs": {
+    "DimensionScore": {
+      "description": "One scored dimension (Guide 2.2). A score with no evidence ids is an abstention.",
+      "properties": {
+        "dimension": {
+          "enum": [
+            "demand_pain",
+            "competition",
+            "differentiation",
+            "feasibility",
+            "risk",
+            "learning"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "features": {
+          "additionalProperties": true,
+          "title": "Features",
+          "type": "object"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "rubric_version": {
+          "default": "",
+          "title": "Rubric Version",
+          "type": "string"
+        },
+        "model": {
+          "default": "",
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "score",
+        "confidence"
+      ],
+      "title": "DimensionScore",
+      "type": "object"
+    },
+    "GateInputs": {
+      "description": "Facts the four hard gates need (Desc 5.2). Computed in code by M9 from the evidence.",
+      "properties": {
+        "n_sources": {
+          "default": 0,
+          "minimum": 0,
+          "title": "N Sources",
+          "type": "integer"
+        },
+        "n_platforms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "N Platforms",
+          "type": "integer"
+        },
+        "est_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Estimated build effort for this idea",
+          "title": "Est Hours"
+        },
+        "risk_blockers": {
+          "description": "Named legal/safety blockers",
+          "items": {
+            "type": "string"
+          },
+          "title": "Risk Blockers",
+          "type": "array"
+        },
+        "duplicate_product": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Existing product with the same core features",
+          "title": "Duplicate Product"
+        },
+        "missing_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        }
+      },
+      "title": "GateInputs",
+      "type": "object"
+    },
+    "Objection": {
+      "description": "A Skeptic objection the critic (M12) accepted as evidence-backed.",
+      "properties": {
+        "dimension": {
+          "enum": [
+            "demand_pain",
+            "competition",
+            "differentiation",
+            "feasibility",
+            "risk",
+            "learning"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        },
+        "claim_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claim Id"
+        }
+      },
+      "required": [
+        "dimension"
+      ],
+      "title": "Objection",
+      "type": "object"
+    },
+    "Profile": {
+      "description": "Student profile stored in M2 (Guide 2.1).",
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Id"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Skills",
+          "type": "array"
+        },
+        "hours_per_week": {
+          "default": 10,
+          "maximum": 168,
+          "minimum": 0,
+          "title": "Hours Per Week",
+          "type": "number"
+        },
+        "weeks_available": {
+          "default": 12,
+          "maximum": 104,
+          "minimum": 0,
+          "title": "Weeks Available",
+          "type": "number"
+        },
+        "team_size": {
+          "default": 1,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Team Size",
+          "type": "integer"
+        },
+        "compute": {
+          "default": "laptop",
+          "enum": [
+            "laptop",
+            "free_gpu",
+            "paid"
+          ],
+          "title": "Compute",
+          "type": "string"
+        },
+        "goal": {
+          "default": "portfolio",
+          "enum": [
+            "startup",
+            "portfolio",
+            "course_project"
+          ],
+          "title": "Goal",
+          "type": "string"
+        },
+        "interests": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Interests",
+          "type": "array"
+        },
+        "version": {
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "description": "Input of M11 POST /verdict.",
+  "properties": {
+    "idea_id": {
+      "default": "idea_0",
+      "title": "Idea Id",
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "run_id": {
+      "default": "run_0",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "scores": {
+      "items": {
+        "$ref": "#/$defs/DimensionScore"
+      },
+      "title": "Scores",
+      "type": "array"
+    },
+    "gates": {
+      "$ref": "#/$defs/GateInputs"
+    },
+    "objections": {
+      "items": {
+        "$ref": "#/$defs/Objection"
+      },
+      "title": "Objections",
+      "type": "array"
+    }
+  },
+  "required": [
+    "profile",
+    "scores"
+  ],
+  "title": "VerdictRequest",
+  "type": "object"
+}
