@@ -7,3 +7,4 @@ kb        | services/kb/Dockerfile        | .
 analyst   | services/analyst/Dockerfile   | .
 critic    | services/critic/Dockerfile    | services/critic
 verdict   | services/verdict/Dockerfile   | .
+profile   | services/profile/Dockerfile   | .

@@ -1,11 +1,12 @@
 """/health and /ready helpers every service shares."""
 
+import inspect
 from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-Check = Callable[[], Awaitable[None] | None]
+Check = Callable[[], Awaitable[object] | object]
 
 
 def health_router(checks: dict[str, Check] | None = None) -> APIRouter:  # noqa: D401
@@ -22,7 +23,7 @@ def health_router(checks: dict[str, Check] | None = None) -> APIRouter:  # noqa:
         for name, check in (checks or {}).items():
             try:
                 out = check()
-                if out is not None:
+                if inspect.isawaitable(out):
                     await out
             except Exception as e:
                 failed[name] = str(e)[:200]

@@ -76,3 +76,21 @@ async def test_chat_json_retries_once_then_fails():
     with pytest.raises(InvalidModelOutput):
         await mock(handler).chat_json([{"role": "user", "content": "x"}], DimensionScore, run_id="r", agent="a")
     assert len(calls) == 2  # first try + exactly one retry
+
+
+def test_ready_accepts_sync_checks_that_return_values_and_reports_failures():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from common.health import health_router
+
+    def broken():
+        raise RuntimeError("db down")
+
+    app = FastAPI()
+    app.include_router(health_router({"redis": lambda: True}))
+    assert TestClient(app).get("/ready").json() == {"status": "ready"}
+    app2 = FastAPI()
+    app2.include_router(health_router({"postgres": broken}))
+    r = TestClient(app2).get("/ready")
+    assert r.status_code == 503 and "db down" in r.json()["failed"]["postgres"]
