@@ -8,3 +8,4 @@ resources:
   - analyst.yaml
   - critic.yaml
   - verdict.yaml
+  - profile.yaml
