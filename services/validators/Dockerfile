@@ -11,8 +11,9 @@ RUN useradd -m -u 10001 app
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY rubrics/ /etc/idea-validator/rubrics/
+COPY prompts/ /etc/idea-validator/prompts/
 COPY config/ /etc/idea-validator/
-ENV RUBRICS_DIR=/etc/idea-validator/rubrics CONFIG_DIR=/etc/idea-validator
+ENV RUBRICS_DIR=/etc/idea-validator/rubrics PROMPTS_DIR=/etc/idea-validator/prompts CONFIG_DIR=/etc/idea-validator
 COPY services/validators/src ./src
 USER 10001
 EXPOSE 8000
