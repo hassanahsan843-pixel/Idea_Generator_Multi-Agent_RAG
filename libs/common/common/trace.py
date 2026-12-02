@@ -22,10 +22,11 @@ def now_iso() -> str:
 class Tracer:
     """One per run. Hands out step ids so the trace forms a tree (`parent_step`)."""
 
-    def __init__(self, run_id: str, agentops_url: str | None = None, sink: list[dict] | None = None):
+    def __init__(self, run_id: str, agentops_url: str | None = None, sink: list[dict] | None = None, listener=None):
         self.run_id = run_id
         self.url = agentops_url if agentops_url is not None else os.getenv("AGENTOPS_URL")
         self.sink = sink  # tests read records from here
+        self.listener = listener  # called with every record (the orchestrator feeds its live event stream)
         self._step = 0
 
     def next_step(self) -> int:
@@ -46,6 +47,8 @@ class Tracer:
         ).model_dump(mode="json")  # type: ignore[arg-type]
         if self.sink is not None:
             self.sink.append(rec)
+        if self.listener:
+            self.listener(rec)
         sys.stdout.write(json.dumps(rec, default=str) + "\n")
         sys.stdout.flush()
         if self.url:

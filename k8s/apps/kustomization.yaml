@@ -12,3 +12,4 @@ resources:
   - validators.yaml
   - ideation.yaml
   - agentops.yaml
+  - orchestrator.yaml

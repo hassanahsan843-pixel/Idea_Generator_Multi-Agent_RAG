@@ -23,7 +23,7 @@ def rec(run="run_1", step=1, agent="demand_scorer", **kw):
     return {"run_id": run, "step_id": step, "agent": agent, "kind": "llm_call", "ts": "2026-12-02T10:00:00+00:00", **kw}
 
 
-def test_trace_write_and_read_back_in_step_order(client):
+def test_trace_records_keep_arrival_order_and_can_be_tailed(client):
     for s in (2, 1, 3):
         assert (
             client.post(
@@ -32,7 +32,8 @@ def test_trace_write_and_read_back_in_step_order(client):
             == 202
         )
     r = client.get("/runs/run_1/trace").json()
-    assert [x["step_id"] for x in r["records"]] == [1, 2, 3]
+    assert [x["seq"] for x in r["records"]] == [1, 2, 3]  # services have their own step ids; seq is the arrival order
+    assert [x["seq"] for x in client.get("/runs/run_1/trace", params={"after": 2}).json()["records"]] == [3]
     assert r["summary"]["cost_usd"] == 0.003 and r["summary"]["tokens_in"] == 300 and r["summary"]["steps"] == 3
 
 
@@ -52,8 +53,8 @@ def test_missing_run_is_404_and_path_traversal_is_refused(client):
 
 
 def test_huge_fields_are_clipped(store):
-    store.append({"run_id": "r", "step_id": 1, "agent": "a", "output": "x" * 50000})
-    assert len(store.read("r")[0]["output"]) < 20100
+    store.append({"run_id": "r", "step_id": 1, "agent": "a", "output": "x" * 150000})
+    assert len(store.read("r")[0]["output"]) < 100100
 
 
 def test_metrics_expose_what_the_dashboard_needs(client):
