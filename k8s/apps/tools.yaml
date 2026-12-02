@@ -1,0 +1,41 @@
+# M5 Tool Layer — the only pod with internet egress (label app=tools, see networkpolicies.yaml).
+# One replica: rate-limit buckets are in-process; the response cache and budgets live in Redis.
+apiVersion: v1
+kind: Service
+metadata: { name: tools, labels: { app: tools } }
+spec:
+  selector: { app: tools }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: tools, labels: { app: tools, module: m5 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: tools } }
+  template:
+    metadata:
+      labels: { app: tools, module: m5 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: tools
+          image: localhost:5001/tools:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets, optional: true }
+          env:
+            - { name: BUDGETS_FILE, value: /config/budgets.yaml }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+          volumeMounts: [{ name: budgets, mountPath: /config }]
+      volumes:
+        - name: budgets
+          configMap: { name: budgets }

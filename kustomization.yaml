@@ -7,6 +7,7 @@ namespace: idea-validator
 resources:
   - k8s/base
   - k8s/infra
+  - k8s/apps
 configMapGenerator:
   - name: verdict-rules
     files: [config/weights.yaml, config/thresholds.yaml]
