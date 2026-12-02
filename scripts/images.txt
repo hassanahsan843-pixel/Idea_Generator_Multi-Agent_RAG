@@ -9,3 +9,4 @@ critic    | services/critic/Dockerfile    | services/critic
 verdict   | services/verdict/Dockerfile   | .
 profile   | services/profile/Dockerfile   | .
 validators | services/validators/Dockerfile | .
+ideation   | services/ideation/Dockerfile   | .

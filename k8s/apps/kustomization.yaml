@@ -10,3 +10,4 @@ resources:
   - verdict.yaml
   - profile.yaml
   - validators.yaml
+  - ideation.yaml

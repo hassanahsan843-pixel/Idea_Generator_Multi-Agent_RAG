@@ -18,3 +18,8 @@ data:
   SCORER_URL: http://scorer:8000
   VERDICT_URL: http://verdict:8000
   AGENTOPS_URL: http://agentops:8000
+  VALIDATORS_URL: http://validators:8000
+  IDEATION_URL: http://ideation:8000
+  PROFILE_URL: http://profile:8000
+  ORCHESTRATOR_URL: http://orchestrator:8000
+  GATEWAY_URL: http://gateway:8000
