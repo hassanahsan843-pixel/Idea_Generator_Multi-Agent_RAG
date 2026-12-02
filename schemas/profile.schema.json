@@ -1,0 +1,81 @@
+{
+  "description": "Student profile stored in M2 (Guide 2.1).",
+  "properties": {
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "User Id"
+    },
+    "skills": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Skills",
+      "type": "array"
+    },
+    "hours_per_week": {
+      "default": 10,
+      "maximum": 168,
+      "minimum": 0,
+      "title": "Hours Per Week",
+      "type": "number"
+    },
+    "weeks_available": {
+      "default": 12,
+      "maximum": 104,
+      "minimum": 0,
+      "title": "Weeks Available",
+      "type": "number"
+    },
+    "team_size": {
+      "default": 1,
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Team Size",
+      "type": "integer"
+    },
+    "compute": {
+      "default": "laptop",
+      "enum": [
+        "laptop",
+        "free_gpu",
+        "paid"
+      ],
+      "title": "Compute",
+      "type": "string"
+    },
+    "goal": {
+      "default": "portfolio",
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "interests": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Interests",
+      "type": "array"
+    },
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "title": "Profile",
+  "type": "object"
+}

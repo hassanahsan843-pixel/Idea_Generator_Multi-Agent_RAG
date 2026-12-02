@@ -3,7 +3,7 @@
 set -euo pipefail
 export DISABLE_SQLALCHEMY_CEXT_RUNTIME=1
 fail=0
-for d in services/*/ jobs/*/; do
+for d in libs/common/ services/*/ jobs/*/; do
   if [ -d "$d/tests" ]; then
     echo "== $d"
     (cd "$d" && python -m pytest -q) || fail=1

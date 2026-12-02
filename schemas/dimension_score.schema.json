@@ -1,0 +1,63 @@
+{
+  "description": "One scored dimension (Guide 2.2). A score with no evidence ids is an abstention.",
+  "properties": {
+    "dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "score": {
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Score",
+      "type": "number"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "features": {
+      "additionalProperties": true,
+      "title": "Features",
+      "type": "object"
+    },
+    "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+    },
+    "rubric_version": {
+      "default": "",
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "model": {
+      "default": "",
+      "title": "Model",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dimension",
+    "score",
+    "confidence"
+  ],
+  "title": "DimensionScore",
+  "type": "object"
+}

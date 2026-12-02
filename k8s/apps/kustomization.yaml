@@ -7,3 +7,4 @@ resources:
   - kb.yaml
   - analyst.yaml
   - critic.yaml
+  - verdict.yaml

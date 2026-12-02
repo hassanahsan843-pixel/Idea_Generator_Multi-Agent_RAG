@@ -1,0 +1,40 @@
+{
+  "additionalProperties": true,
+  "description": "Evidence item returned by M6 (Guide 2.2).",
+  "properties": {
+    "evidence_id": {
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "card_id": {
+      "title": "Card Id",
+      "type": "string"
+    },
+    "quote": {
+      "title": "Quote",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    },
+    "retrieved_at": {
+      "default": "",
+      "title": "Retrieved At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "card_id",
+    "quote",
+    "source",
+    "url"
+  ],
+  "title": "EvidenceItem",
+  "type": "object"
+}
