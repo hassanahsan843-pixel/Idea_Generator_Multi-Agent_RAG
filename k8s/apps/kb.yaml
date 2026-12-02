@@ -1,0 +1,36 @@
+# M6 Knowledge Base: hybrid search + evidence lookup. Models are baked into the image (no egress).
+apiVersion: v1
+kind: Service
+metadata: { name: kb, labels: { app: kb } }
+spec:
+  selector: { app: kb }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: kb, labels: { app: kb, module: m6 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: kb } }
+  template:
+    metadata:
+      labels: { app: kb, module: m6 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: kb
+          image: localhost:5001/kb:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secrets }
+          env:
+            - { name: OMP_NUM_THREADS, value: "2" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, initialDelaySeconds: 5, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { cpu: "2", memory: 1536Mi }
+          securityContext: { allowPrivilegeEscalation: false }
