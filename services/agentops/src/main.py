@@ -49,7 +49,7 @@ def create_app(store: TraceStore | None = None, http: httpx.AsyncClient | None =
     app = FastAPI(title="M13 AgenticOps", version="1.0.0")
     app.state.store = store or TraceStore()
     app.state.http = http or httpx.AsyncClient(timeout=10)
-    app.state.budgets: dict[str, RunBudget] = {}
+    app.state.budgets = {}  # run_id -> RunBudget
     app.include_router(
         health_router(
             {
@@ -126,7 +126,8 @@ def create_app(store: TraceStore | None = None, http: httpx.AsyncClient | None =
             raise HTTPException(422, "bad run id") from None
         if not recs:
             raise HTTPException(404, "no trace for this run")
-        return {"run_id": run_id, "summary": summarise(run_id, recs), "records": [r for r in recs if r.get("seq", 0) > after]}
+        fresh = [r for r in recs if r.get("seq", 0) > after]
+        return {"run_id": run_id, "summary": summarise(run_id, recs), "records": fresh}
 
     @app.get("/runs")
     def runs(limit: int = 20):

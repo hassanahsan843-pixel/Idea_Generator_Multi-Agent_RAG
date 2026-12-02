@@ -13,7 +13,7 @@ MAX_FIELD = 100000  # characters kept per input/output, so one huge page cannot 
 
 class TraceStore:
     def __init__(self, root: str | Path | None = None):
-        self.root = Path(root or os.getenv("TRACE_DIR", "/data/traces"))
+        self.root = Path(str(root) if root else os.getenv("TRACE_DIR", "/data/traces"))
         self.root.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
 
