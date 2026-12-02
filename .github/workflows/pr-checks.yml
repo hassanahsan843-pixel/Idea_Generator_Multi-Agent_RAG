@@ -35,20 +35,28 @@ jobs:
 
   unit:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [libs/common, services/verdict, services/profile, services/validators, services/ideation, services/agentops,
+              services/orchestrator, services/tools, services/scouts, services/kb, services/analyst, services/critic, jobs/ingestion]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12", cache: pip }
-      - name: install every service's requirements
+        with: { python-version: "3.12" }
+      - name: install this module only (services pin different versions, so they cannot share one environment)
         run: |
-          pip install -r requirements-dev.txt -e libs/common -e libs/kbcore \
-            $(for f in services/*/requirements.txt jobs/*/requirements.txt; do echo -r $f; done) fakeredis
-      - name: unit tests (verdict engine first, with coverage)
-        run: |
-          pip install coverage
-          cd services/verdict && coverage run -m pytest -q && coverage report --include="src/engine.py" --fail-under=95
-      - name: all other unit tests
-        run: bash scripts/test_all.sh
+          pip install -r requirements-dev.txt -e libs/common coverage fakeredis
+          case "${{ matrix.dir }}" in services/kb|services/analyst|jobs/ingestion) pip install -e libs/kbcore ;; esac
+          [ -f "${{ matrix.dir }}/requirements.txt" ] && pip install -r "${{ matrix.dir }}/requirements.txt" || true
+      - name: unit tests
+        working-directory: ${{ matrix.dir }}
+        env: { DISABLE_SQLALCHEMY_CEXT_RUNTIME: "1" }
+        run: python -m pytest -q
+      - name: verdict engine coverage floor (95%)
+        if: matrix.dir == 'services/verdict'
+        working-directory: services/verdict
+        run: coverage run -m pytest -q && coverage report --include="src/engine.py" --fail-under=95
 
   ui:
     runs-on: ubuntu-latest
@@ -89,7 +97,7 @@ jobs:
       - run: pip install -r requirements-dev.txt -e libs/kbcore -r jobs/ingestion/requirements.txt pyyaml httpx
       - name: load the committed snapshot into Postgres and Qdrant (about 5-10 minutes)
         working-directory: jobs/ingestion
-        run: python -m src.cli migrate && python -m src.cli load-snapshot
+        run: python -m src.cli migrate && python -m src.cli load-snapshot --path ../../data/snapshots/cards.jsonl.gz
       - name: retrieval quality gate (fails below the stored baseline)
         run: pytest eval/retrieval -q
 
@@ -113,7 +121,7 @@ jobs:
         run: docker build -f "${{ steps.spec.outputs.dockerfile }}" -t "${{ matrix.image }}:${{ github.sha }}" "${{ steps.spec.outputs.context }}"
       - name: Trivy scan (fails on CRITICAL)
         if: steps.spec.outputs.skip != 'true'
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ matrix.image }}:${{ github.sha }}
           severity: CRITICAL

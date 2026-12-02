@@ -19,7 +19,7 @@ def make_request(
     objections=None,
     version: int = 1,
 ) -> VerdictRequest:
-    if isinstance(scores, (int, float)):
+    if isinstance(scores, int | float):
         scores = {d: float(scores) for d in DIMENSIONS}
     ds = [
         DimensionScore(
