@@ -1,0 +1,35 @@
+# M3 Orchestrator: Discover and Validate state machines. Run state lives in Redis, so a restart can resume waiting runs.
+apiVersion: v1
+kind: Service
+metadata: { name: orchestrator, labels: { app: orchestrator } }
+spec:
+  selector: { app: orchestrator }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: orchestrator, labels: { app: orchestrator, module: m3 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: orchestrator } }
+  template:
+    metadata:
+      labels: { app: orchestrator, module: m3 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: orchestrator
+          image: localhost:5001/orchestrator:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+          env:
+            - { name: SCOUTS_URL, value: "http://scouts:8000" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false }

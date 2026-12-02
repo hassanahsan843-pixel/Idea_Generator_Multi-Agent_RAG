@@ -119,14 +119,14 @@ def create_app(store: TraceStore | None = None, http: httpx.AsyncClient | None =
         return {"accepted": True}
 
     @app.get("/runs/{run_id}/trace")
-    def run_trace(run_id: str):
+    def run_trace(run_id: str, after: int = 0):
         try:
             recs = app.state.store.read(run_id)
         except ValueError:
             raise HTTPException(422, "bad run id") from None
         if not recs:
             raise HTTPException(404, "no trace for this run")
-        return {"run_id": run_id, "summary": summarise(run_id, recs), "records": recs}
+        return {"run_id": run_id, "summary": summarise(run_id, recs), "records": [r for r in recs if r.get("seq", 0) > after]}
 
     @app.get("/runs")
     def runs(limit: int = 20):

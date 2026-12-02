@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 SAFE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
-MAX_FIELD = 20000  # characters kept per input/output, so one huge page cannot fill the volume
+MAX_FIELD = 100000  # characters kept per input/output, so one huge page cannot fill the volume
 
 
 class TraceStore:
@@ -31,9 +31,16 @@ class TraceStore:
                 rec[k] = s[:MAX_FIELD] + "...[clipped]"
         return rec
 
-    def append(self, rec: dict[str, Any]) -> None:
-        with self._lock, self._path(rec["run_id"]).open("a") as f:
-            f.write(json.dumps(self.clip(rec), default=str) + "\n")
+    def append(self, rec: dict[str, Any]) -> int:
+        """Store one record and give it `seq`, its arrival number. Several services write to one run, each with its own
+        step ids, so `seq` is what orders (and lets the live view tail) the run."""
+        with self._lock:
+            p = self._path(rec["run_id"])
+            seq = (sum(1 for _ in p.open()) if p.exists() else 0) + 1
+            rec = {**self.clip(rec), "seq": seq}
+            with p.open("a") as f:
+                f.write(json.dumps(rec, default=str) + "\n")
+        return seq
 
     def read(self, run_id: str) -> list[dict[str, Any]]:
         p = self._path(run_id)
@@ -41,7 +48,7 @@ class TraceStore:
             return []
         return sorted(
             (json.loads(line) for line in p.read_text().splitlines() if line.strip()),
-            key=lambda r: r.get("step_id") or 0,
+            key=lambda r: r.get("seq") or 0,
         )
 
     def runs(self, limit: int = 20) -> list[str]:
