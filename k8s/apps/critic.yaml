@@ -1,0 +1,36 @@
+# M12 Critic & Guardrails: claim check, challenge, input rail, fetched-text wrapping, approval gate.
+apiVersion: v1
+kind: Service
+metadata: { name: critic, labels: { app: critic } }
+spec:
+  selector: { app: critic }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: critic, labels: { app: critic, module: m12 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: critic } }
+  template:
+    metadata:
+      labels: { app: critic, module: m12 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: critic
+          image: localhost:5001/critic:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+          env:
+            - { name: OMP_NUM_THREADS, value: "2" }
+            - { name: CRITIC_ALWAYS_APPROVE, value: "deep_search" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          securityContext: { allowPrivilegeEscalation: false }

@@ -9,48 +9,67 @@ This is a multi-agent system that helps a student choose a project idea:
 
 Language models only produce scores backed by evidence. The verdict is decided by a deterministic, unit-tested engine (M11).
 
-| Member | Roll no. |
-|---|---|
-| Ahsan Khalid | 24I-3073 |
-| Hussain Ali | 24I-3029 |
+| Member | Roll no. | Modules |
+|---|---|---|
+| Ahsan Khalid | 24I-3073 | M4, M5, M6, M6i, M7, M12, M10 (serving), M14 (Kubernetes, Jenkins, NetworkPolicy) |
+| Hussain Ali | 24I-3029 | M1, M2, M3, M8, M9, M10t, M11, M13, M14 (GitHub Actions) |
 
-The full plan, the module ownership and the timeline are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+Plan: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). Contracts between the two halves: [docs/HANDOFF_FOR_HUSSAIN.md](docs/HANDOFF_FOR_HUSSAIN.md).
+
+## Status
+
+| Module | State |
+|---|---|
+| M4 Scouts | done: HN, GitHub, YC (Reddit and Product Hunt are ready once keys are added) |
+| M5 Tool layer | done: the only internet exit, plus the `/llm` proxy with budgets |
+| M6 Knowledge base | done: hybrid search with reranking; Recall@10 0.795 on 22 queries |
+| M6i Ingestion | done: 2,603 cards from 3 sources, snapshot committed |
+| M7 Analyst | done: 40 niches, trends and 7 evidence-backed gaps |
+| M12 Critic | done |
+| Kubernetes and NetworkPolicy | done: verified on kind + Calico |
+| M1–M3, M8, M9, M10, M11, M13, CI, Jenkins | in progress |
+
+## Run on Kubernetes (kind)
+
+These steps need Docker Desktop (at least 12 GB RAM), kind and kubectl. Run them from Git Bash.
+
+```bash
+cp .env.example .env              # set POSTGRES_PASSWORD and JWT_SECRET; API keys optional
+./scripts/kind-up.sh              # kind + Calico + local registry + ingress + metrics-server
+./scripts/create_secrets.sh       # Secret from .env (never committed)
+./scripts/push_images.sh          # build every image, tag = commit SHA, push to localhost:5001
+./scripts/deploy.sh               # apply manifests pinned to that tag, wait for rollouts
+TAG=$(git rev-parse --short=7 HEAD)
+sed "s#ingestion:dev#ingestion:$TAG#" k8s/jobs/kb-load-snapshot.yaml | kubectl apply -f -   # load the 2,603 cards
+kubectl -n idea-validator get pods
+./scripts/netpol_test.sh          # only the tool layer reaches the internet
+```
+
+Rollback: `kubectl -n idea-validator rollout undo deploy/<name>`.
+
+## Local development
+
+```bash
+docker compose up -d              # Postgres, Redis, Qdrant
+uv venv --python 3.12 .venv && uv pip install -e libs/kbcore -r requirements-dev.txt
+bash scripts/test_all.sh          # every service's unit tests
+```
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `services/` | One deployable module per folder (M1–M13), each with its own Dockerfile |
-| `libs/common/` | Shared Pydantic schemas, the trace client and the LLM client |
-| `jobs/` | Ingestion (M6i), fine-tuning (M10t) and the evaluation harness |
-| `rubrics/`, `prompts/` | Versioned scoring rubrics and agent prompts |
-| `config/` | Weights, thresholds and budgets (mounted as ConfigMaps on Kubernetes) |
-| `eval/` | Retrieval queries, the labelled verdict set and results |
-| `k8s/` | Kubernetes manifests for the `idea-validator` namespace |
-| `.github/workflows/` | Pull request checks (GitHub Actions) |
-| `Jenkinsfile` | Delivery pipeline and nightly evaluation |
-| `docs/` | Plan, decision records, AI-usage log, contribution table, report |
-
-## Quick start
-
-> These steps will work once the services exist. This section is filled in as modules land.
-
-```bash
-cp .env.example .env          # fill in your own keys; never commit .env
-docker compose up --build     # local development
-```
-
-Kubernetes (kind + Calico):
-
-```bash
-./scripts/kind-up.sh          # cluster + local registry + Calico
-kubectl apply -k k8s/
-kubectl get pods -n idea-validator
-```
+| `services/` | One deployable module per folder, each with its own Dockerfile |
+| `jobs/` | Ingestion, fine-tuning and evaluation |
+| `libs/kbcore` | Shared KB tables, Qdrant REST client and embeddings |
+| `config/` | Weights, thresholds and budgets (become ConfigMaps) |
+| `eval/` | Retrieval queries, results and baseline |
+| `k8s/` | Manifests (root `kustomization.yaml`) |
+| `scripts/` | Cluster, image and deploy scripts |
+| `docs/` | Plan, decision records, AI-usage log, contribution table |
 
 ## Contributing
 
-- `main` is protected. Every change goes through a pull request with green checks and one review from the other member.
-- Open one issue per task and link it to its PR. Use conventional commits, for example `feat(verdict): add duplicate gate`.
-- Never commit keys, passwords, kubeconfig or model weights.
-- Log substantial AI help in [docs/ai-usage-log.md](docs/ai-usage-log.md).
+- `main` is protected. Every change goes through a PR with green checks and one review from the other member.
+- Use conventional commits.
+- Never commit keys, kubeconfig or model weights.

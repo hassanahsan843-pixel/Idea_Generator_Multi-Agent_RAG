@@ -16,9 +16,11 @@ spec:
         - name: load
           image: localhost:5001/ingestion:dev
           command: ["sh", "-c", "python -m src.cli migrate && python -m src.cli load-snapshot && python -m src.cli stats"]
+          env:
+            - { name: OMP_NUM_THREADS, value: "2" }
           envFrom:
             - configMapRef: { name: app-config }
             - secretRef: { name: app-secrets }
           resources:
             requests: { cpu: 500m, memory: 512Mi }
-            limits: { cpu: "2", memory: 1536Mi }
+            limits: { cpu: "2", memory: 3Gi }  # first run OOMKilled at 1.5Gi (embedding 2.6k cards)

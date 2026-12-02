@@ -55,6 +55,9 @@ class FakeQdrant:
             if p["payload"]["card_id"] in card_ids:
                 p["payload"].update(payload)
 
+    def scroll(self, col, with_vectors=False, flt=None, batch=512):
+        yield from ({"id": k, "payload": p["payload"]} for k, p in list(self.cols[col].items()))
+
     def count(self, col):
         return len(self.cols[col])
 

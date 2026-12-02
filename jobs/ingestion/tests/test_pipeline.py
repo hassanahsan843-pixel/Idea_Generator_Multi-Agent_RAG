@@ -77,3 +77,27 @@ def test_snapshot_round_trip(engine, qdrant, ingestor, tmp_path):
     q2 = FakeQdrant()
     st = Ingestor(e2, q2, Embedder(fake_dense, fake_sparse)).import_snapshot(snap)
     assert st.added == 2 and count(e2, cards) == 2 and len(q2.cols["chunks"]) == 2
+
+
+def test_repair_reindexes_cards_without_vectors(engine, qdrant, ingestor):
+    add_raw(engine, [ACME_HN, OTHER])
+    ingestor.run()
+    qdrant.cols["cards"].clear()  # simulate a crash that lost the vectors
+    qdrant.cols["chunks"].clear()
+    assert ingestor.repair() == 2
+    assert len(qdrant.cols["cards"]) == 2 and len(qdrant.cols["chunks"]) == 2
+    assert ingestor.repair() == 0
+
+
+def test_vectors_are_written_before_rows(engine, qdrant, ingestor):
+    """If indexing fails, no Postgres row exists, so the next run retries the item."""
+    def boom(*_):
+        raise RuntimeError("qdrant down")
+
+    qdrant.upsert = boom
+    add_raw(engine, [OTHER])
+    import pytest
+
+    with pytest.raises(RuntimeError):
+        ingestor.run()
+    assert count(engine, cards) == 0

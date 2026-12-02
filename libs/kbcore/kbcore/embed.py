@@ -35,7 +35,8 @@ def reranker():
     return TextCrossEncoder(RERANK_MODEL, cache_dir=_cache())
 
 
-def embed_dense(texts: list[str], batch_size: int = 64) -> list[list[float]]:
+def embed_dense(texts: list[str], batch_size: int = 16) -> list[list[float]]:
+    # small batches keep the ONNX runtime working memory low (a pod was OOM-killed at batch 64)
     return [v.tolist() for v in dense_model().embed(texts, batch_size=batch_size)]
 
 
@@ -44,7 +45,8 @@ def embed_query(text: str) -> list[float]:
 
 
 def embed_sparse(texts: list[str]) -> list[dict]:
-    return [{"indices": e.indices.tolist(), "values": e.values.tolist()} for e in sparse_model().embed(texts)]
+    embs = sparse_model().embed(texts, batch_size=16)
+    return [{"indices": e.indices.tolist(), "values": e.values.tolist()} for e in embs]
 
 
 def embed_sparse_query(text: str) -> dict:
