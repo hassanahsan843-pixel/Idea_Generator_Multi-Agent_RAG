@@ -43,7 +43,7 @@ LLM_BASE_URLS = {
 }
 
 LLM_DEFAULT_MODELS = {
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-120b",  # llama-3.3-70b-versatile was retired by Groq
     "gemini": "gemini-2.0-flash",
     "openai": "gpt-4o-mini",
     "anthropic": "claude-haiku-5-5",
