@@ -2,7 +2,6 @@ import httpx
 import pytest
 import respx
 from fastapi.testclient import TestClient
-
 from src import main
 from src.settings import settings
 

@@ -9,7 +9,7 @@ domains:
   hn.algolia.com:               { kind: api, rate_per_sec: 2.0, burst: 4, cache_ttl_s: 21600 }
   hacker-news.firebaseio.com:   { kind: api, rate_per_sec: 5.0, burst: 10, cache_ttl_s: 21600 }
   api.github.com:               { kind: api, rate_per_sec: 0.4, burst: 2, cache_ttl_s: 86400, auth: github,
-                                  rate_per_sec_unauth: 0.15 }
+                                  rate_per_sec_unauth: 0.12 }  # search API: 30/min with token, 10/min without
   yc-oss.github.io:             { kind: web, rate_per_sec: 1.0, burst: 2, cache_ttl_s: 86400 }
   www.reddit.com:               { kind: api, rate_per_sec: 0.5, burst: 1, cache_ttl_s: 3600 }
   oauth.reddit.com:             { kind: api, rate_per_sec: 1.0, burst: 2, cache_ttl_s: 21600, auth: reddit }

@@ -1,5 +1,4 @@
 import httpx
-
 from src.settings import settings
 
 HN = "https://hn.algolia.com/api/v1/search"
@@ -101,3 +100,22 @@ def test_html_page_is_returned_as_clean_text(client, mock_http):
         200, text="<p>Hello</p><script>x()</script>", headers={"content-type": "text/html"}))
     body = client.post("/fetch", json={"url": "https://yc-oss.github.io/page"}).json()
     assert body["text"] == "Hello" and body["data"] is None
+
+
+def test_github_quota_403_waits_for_reset_then_retries(client, mock_http, sleeps):
+    import time
+
+    reset = str(int(time.time()) + 20)
+    mock_http.get("https://api.github.com/search/repositories").mock(side_effect=[
+        httpx.Response(403, headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": reset}),
+        httpx.Response(200, json={"items": []}),
+    ])
+    r = client.post("/fetch", json={"url": "https://api.github.com/search/repositories"})
+    assert r.status_code == 200 and r.json()["status"] == 200
+    assert 15 <= sleeps[0] <= 22
+
+
+def test_plain_403_is_not_retried(client, mock_http):
+    route = mock_http.get("https://api.github.com/repos/x").mock(return_value=httpx.Response(403))
+    assert client.post("/fetch", json={"url": "https://api.github.com/repos/x"}).json()["status"] == 403
+    assert route.call_count == 1
