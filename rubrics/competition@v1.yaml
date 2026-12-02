@@ -13,9 +13,7 @@ anchors:
   0: A dominant, free, well-known product already does exactly this.
 features:
 - competitor_count
-- funded_competitor_count
-- max_competitor_similarity
-- n_launched_products
+- top_competitor_score
 output_schema:
 - score
 - confidence

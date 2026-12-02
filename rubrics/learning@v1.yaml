@@ -12,9 +12,8 @@ anchors:
   1: Little new learning and little to show.
   0: No learning value for this student and nothing for a CV.
 features:
-- skill_overlap_wanted
-- n_new_skills_wanted
-- demo_ability
+- n_new_skills
+- wanted_overlap
 - goal
 output_schema:
 - score
