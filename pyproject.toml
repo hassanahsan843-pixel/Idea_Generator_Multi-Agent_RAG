@@ -10,3 +10,6 @@ select = ["E", "F", "I", "B", "UP"]
 python_version = "3.12"
 ignore_missing_imports = true
 explicit_package_bases = true
+
+[tool.ruff.lint.isort]
+known-first-party = ["kbcore", "src"]

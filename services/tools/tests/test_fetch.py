@@ -1,4 +1,5 @@
 import httpx
+
 from src.settings import settings
 
 HN = "https://hn.algolia.com/api/v1/search"
