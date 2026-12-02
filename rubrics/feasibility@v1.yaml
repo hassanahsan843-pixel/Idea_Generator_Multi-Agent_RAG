@@ -14,10 +14,10 @@ anchors:
 features:
 - est_hours
 - available_hours
-- hours_margin_ratio
+- hours_ratio
 - skill_overlap
 - needs_gpu
-- n_external_apis
+- compute_ok
 output_schema:
 - score
 - confidence

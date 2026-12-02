@@ -94,3 +94,34 @@ def test_ready_accepts_sync_checks_that_return_values_and_reports_failures():
     app2.include_router(health_router({"postgres": broken}))
     r = TestClient(app2).get("/ready")
     assert r.status_code == 503 and "db down" in r.json()["failed"]["postgres"]
+
+
+def test_scoring_contract_enforces_the_evidence_rule():
+    from common.scoring import EvidenceLine, ScoreOutput, ScoreRequest, to_dimension_score, user_prompt
+
+    req = ScoreRequest(
+        dimension="demand_pain",
+        rubric_version="demand_pain@v1",
+        idea="CI log explainer",
+        evidence=[EvidenceLine(evidence_id="card_a#c0", quote="logs are unreadable")],
+    )
+    ok = to_dimension_score(ScoreOutput(score=4, confidence=0.8, evidence_ids=["card_a#c0"], reason="r"), req, "m")
+    assert ok.evidence_ids == ["card_a#c0"] and ok.confidence == 0.8
+    invented = to_dimension_score(
+        ScoreOutput(score=4, confidence=0.8, evidence_ids=["card_zzz#c9"], reason="r"), req, "m"
+    )
+    assert invented.abstained and invented.confidence == 0
+    mixed = to_dimension_score(
+        ScoreOutput(score=4, confidence=0.8, evidence_ids=["card_a#c0", "card_zzz#c9"]), req, "m"
+    )
+    assert mixed.evidence_ids == ["card_a#c0"] and mixed.confidence == pytest.approx(0.64)
+    none = to_dimension_score(ScoreOutput(score=3, confidence=0.9), req, "m")
+    assert none.abstained
+    assert "<<DATA" in user_prompt("idea", req.evidence, {"n_sources": 1})
+
+
+def test_load_rubric_latest_and_pinned():
+    from common.rubrics import load_rubric
+
+    assert load_rubric("risk")["rubric_version"] == "risk@v1"
+    assert load_rubric("risk", 1)["anchors"][0]

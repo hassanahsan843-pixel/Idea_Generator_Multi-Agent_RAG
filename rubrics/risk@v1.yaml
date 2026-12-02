@@ -13,7 +13,6 @@ anchors:
   0: 'A blocker: illegal, unsafe, or against a platform''s terms of service.'
 features:
 - n_risk_flags
-- platform_dependency
 - handles_personal_data
 - regulated_domain
 output_schema:

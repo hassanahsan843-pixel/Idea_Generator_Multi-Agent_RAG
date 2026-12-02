@@ -9,3 +9,4 @@ resources:
   - critic.yaml
   - verdict.yaml
   - profile.yaml
+  - validators.yaml

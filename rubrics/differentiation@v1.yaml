@@ -13,8 +13,7 @@ anchors:
   0: 'A renamed copy: the same core features for the same user as a named existing product.'
 features:
 - gap_evidence_count
-- closest_product_similarity
-- unmet_complaint_count
+- closest_product_score
 output_schema:
 - score
 - confidence
