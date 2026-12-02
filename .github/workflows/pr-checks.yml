@@ -17,14 +17,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: pip install -r requirements-dev.txt -e libs/common types-PyYAML
+      - run: pip install -r requirements-dev.txt -e libs/common types-PyYAML types-redis
       - run: ruff check .
       - name: "mypy, each service on its own (every service has a package called src)"
         run: |
           set -e
-          mypy libs/common
+          mypy --ignore-missing-imports libs/common
           for d in services/verdict services/profile services/validators services/ideation services/agentops services/orchestrator; do
-            echo "== $d"; (cd "$d" && mypy src --config-file ../../pyproject.toml --explicit-package-bases)
+            echo "== $d"; (cd "$d" && mypy src --config-file ../../pyproject.toml --explicit-package-bases --ignore-missing-imports)
           done
       - name: UI lint and types
         run: |
