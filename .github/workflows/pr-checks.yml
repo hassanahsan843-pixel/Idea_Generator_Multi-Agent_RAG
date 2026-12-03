@@ -1,0 +1,143 @@
+# Required checks for main (Guide 8.1): lint and types, unit tests, UI tests, retrieval gate, docker build + scan, manifests.
+name: pr-checks
+on:
+  pull_request:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements-dev.txt -e libs/common types-PyYAML types-redis
+      - run: ruff check .
+      - name: "mypy, each service on its own (every service has a package called src)"
+        run: |
+          set -e
+          mypy --ignore-missing-imports libs/common
+          for d in services/verdict services/profile services/validators services/ideation services/agentops services/orchestrator; do
+            echo "== $d"; (cd "$d" && mypy src --config-file ../../pyproject.toml --explicit-package-bases --ignore-missing-imports)
+          done
+      - name: UI lint and types
+        run: |
+          if [ -f services/ui/package.json ]; then
+            cd services/ui && npm ci && npm run lint --if-present && npx tsc --noEmit
+          else
+            echo "no UI yet"
+          fi
+
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [libs/common, services/verdict, services/profile, services/validators, services/ideation, services/agentops,
+              services/orchestrator, services/tools, services/scouts, services/kb, services/analyst, services/critic, jobs/ingestion]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: install this module only (services pin different versions, so they cannot share one environment)
+        run: |
+          pip install -r requirements-dev.txt -e libs/common coverage fakeredis
+          case "${{ matrix.dir }}" in services/kb|services/analyst|jobs/ingestion) pip install -e libs/kbcore ;; esac
+          # critic's tests compare its patterns with the tool layer's sanitiser
+          [ "${{ matrix.dir }}" = "services/critic" ] && pip install -r services/tools/requirements.txt || true
+          [ -f "${{ matrix.dir }}/requirements.txt" ] && pip install -r "${{ matrix.dir }}/requirements.txt" || true
+      - name: unit tests
+        working-directory: ${{ matrix.dir }}
+        env: { DISABLE_SQLALCHEMY_CEXT_RUNTIME: "1" }
+        run: python -m pytest -q
+      - name: verdict engine coverage floor (95%)
+        if: matrix.dir == 'services/verdict'
+        working-directory: services/verdict
+        run: coverage run -m pytest -q && coverage report --include="src/engine.py" --fail-under=95
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: component tests (Vitest)
+        run: |
+          if [ -f services/ui/package.json ]; then
+            cd services/ui && npm ci && npm test -- --run
+          else
+            echo "no UI yet"
+          fi
+
+  retrieval-gate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: ideas, POSTGRES_PASSWORD: ci, POSTGRES_DB: kb }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ideas" --health-interval 5s --health-timeout 5s --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.12.4
+        ports: ["6333:6333"]
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: ideas
+      POSTGRES_PASSWORD: ci
+      KB_DB: kb
+      QDRANT_URL: http://localhost:6333
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements-dev.txt -e libs/kbcore -r jobs/ingestion/requirements.txt pyyaml httpx
+      - name: load the committed snapshot into Postgres and Qdrant (about 5-10 minutes)
+        working-directory: jobs/ingestion
+        run: python -m src.cli migrate && python -m src.cli load-snapshot --path ../../data/snapshots/cards.jsonl.gz
+      - name: retrieval quality gate (fails below the stored baseline)
+        run: pytest eval/retrieval -q
+
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [tools, scouts, ingestion, kb, analyst, critic, verdict, profile, validators, ideation, agentops, orchestrator, gateway, ui]
+    steps:
+      - uses: actions/checkout@v4
+      - name: read this image's Dockerfile and context from scripts/images.txt
+        id: spec
+        run: |
+          line=$(grep -E "^${{ matrix.image }} *\|" scripts/images.txt || true)
+          if [ -z "$line" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "dockerfile=$(echo "$line" | cut -d'|' -f2 | xargs)" >> "$GITHUB_OUTPUT"
+          echo "context=$(echo "$line" | cut -d'|' -f3 | xargs)" >> "$GITHUB_OUTPUT"
+      - name: build (tag = commit SHA, never only latest)
+        if: steps.spec.outputs.skip != 'true'
+        run: docker build -f "${{ steps.spec.outputs.dockerfile }}" -t "${{ matrix.image }}:${{ github.sha }}" "${{ steps.spec.outputs.context }}"
+      - name: Trivy scan (fails on CRITICAL)
+        if: steps.spec.outputs.skip != 'true'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ matrix.image }}:${{ github.sha }}
+          severity: CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+      - name: render with kustomize and validate
+        run: kubectl kustomize . | kubeconform -strict -summary -ignore-missing-schemas -kubernetes-version 1.30.0

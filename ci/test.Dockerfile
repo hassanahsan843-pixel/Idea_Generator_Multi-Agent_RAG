@@ -12,6 +12,11 @@ COPY services/kb/requirements.txt req/kb.txt
 COPY services/analyst/requirements.txt req/analyst.txt
 COPY services/critic/requirements.txt req/critic.txt
 COPY services/verdict/requirements.txt req/verdict.txt
+COPY services/profile/requirements.txt req/profile.txt
+COPY services/validators/requirements.txt req/validators.txt
+COPY services/ideation/requirements.txt req/ideation.txt
+COPY services/agentops/requirements.txt req/agentops.txt
+COPY services/orchestrator/requirements.txt req/orchestrator.txt
 COPY jobs/ingestion/requirements.txt req/ingestion.txt
 RUN pip install -r requirements-dev.txt ./libs/kbcore ./libs/common $(for f in req/*.txt; do echo -r $f; done)
 COPY . .

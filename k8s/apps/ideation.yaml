@@ -1,0 +1,33 @@
+# M8 Idea Generator agents: Ideator, Gap Analyst, Skeptic debate (max 3 rounds). Prompts are baked in (versioned in git).
+apiVersion: v1
+kind: Service
+metadata: { name: ideation, labels: { app: ideation } }
+spec:
+  selector: { app: ideation }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ideation, labels: { app: ideation, module: m8 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: ideation } }
+  template:
+    metadata:
+      labels: { app: ideation, module: m8 }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: ideation
+          image: localhost:5001/ideation:dev
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false }
