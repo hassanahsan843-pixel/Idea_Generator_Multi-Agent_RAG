@@ -12,7 +12,7 @@ ignore_missing_imports = true
 explicit_package_bases = true
 
 [tool.ruff.lint.isort]
-known-first-party = ["kbcore", "common", "src"]
+known-first-party = ["kbcore", "common", "src", "common_io", "hosted", "build_dataset", "eval", "export", "label_draft", "review", "make_notebook"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Body", "fastapi.Header"]

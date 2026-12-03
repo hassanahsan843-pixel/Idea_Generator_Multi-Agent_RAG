@@ -19,6 +19,7 @@ COPY services/agentops/requirements.txt req/agentops.txt
 COPY services/orchestrator/requirements.txt req/orchestrator.txt
 COPY services/gateway/requirements.txt req/gateway.txt
 COPY jobs/ingestion/requirements.txt req/ingestion.txt
+COPY jobs/finetune/requirements.txt req/finetune.txt
 RUN pip install -r requirements-dev.txt ./libs/kbcore ./libs/common $(for f in req/*.txt; do echo -r $f; done)
 COPY . .
 RUN ruff check . && bash scripts/test_all.sh

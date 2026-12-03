@@ -1,0 +1,77 @@
+# Seed ideas for the fine-tuning dataset (drafted with an AI tool). Never reuse an idea from the labelled verdict set.
+# idea | skills needed | estimated hours | flags (personal, regulated, gpu, scraping, or -)
+Invoice generator with payment reminders for freelancers|python,react,sql|120|personal
+Flashcard app that builds spaced repetition decks from lecture slides|python,react,nlp|140|-
+Meeting notes tool that transcribes calls and lists action items|python,speech recognition,react|200|personal,gpu
+Tool that explains failing CI logs in plain English|python,ci,llm|100|-
+Self-hosted password manager for small student societies|go,cryptography,react|260|personal
+Uptime monitor that alerts a small business when its website is down|python,docker,sql|90|-
+Resume checker that compares a CV with a job description|python,nlp,react|110|personal
+Browser extension that summarises terms of service|javascript,llm|80|-
+Habit tracker with streaks for university students|flutter,sql|70|-
+Marketplace for students to sell used textbooks on campus|react,node,sql|180|personal
+API documentation generator from source code comments|typescript,parsing|130|-
+Expense splitting app for flatmates|flutter,firebase|90|personal
+Plant watering reminder app|flutter|40|-
+Dashboard showing open source maintainers which issues are going stale|python,github api,react|100|-
+Chatbot that answers questions from a course syllabus|python,rag,llm|90|-
+Price tracker that watches online shops and alerts on discounts|python,scraping,sql|110|scraping
+Calendar assistant that finds a meeting time for a group project|react,calendar api|80|personal
+Symptom checker that suggests a diagnosis from a chat|python,llm|220|personal,regulated
+Crypto trading bot that invests a user's savings automatically|python,finance apis|250|personal,regulated
+Tool that finds duplicate photos on a laptop|python,computer vision|60|-
+Recipe planner that uses ingredients already in the fridge|react,node|90|-
+Code review bot that comments on pull requests|python,github api,llm|140|-
+Log search tool for small teams that cannot afford large vendors|go,sql,react|240|-
+Form builder with spam protection for static websites|node,react,sql|130|personal
+Bus arrival predictor for a university shuttle|python,ml,flutter|150|personal
+Accessibility checker that explains how to fix web page problems|javascript,accessibility|110|-
+Newsletter tool that turns a week of bookmarks into an email draft|python,llm|60|personal
+Inventory tracker for a small corner shop using phone barcode scans|flutter,sql|120|-
+Lecture recording search that jumps to the moment a topic is explained|python,speech recognition,rag|180|gpu,personal
+Pomodoro timer that blocks distracting websites|javascript|35|-
+Customer support inbox that drafts replies for a solo founder|python,react,llm|170|personal
+Database schema change reviewer that warns about unsafe migrations|python,sql,parsing|120|-
+Local events finder that collects listings from many sites|python,scraping,react|140|scraping
+Anonymous course feedback platform for students|react,node,sql|110|personal
+Tool that turns hand-drawn wireframes into HTML|python,computer vision,deep learning|280|gpu
+Subscription tracker that finds forgotten recurring payments|react,banking api|160|personal,regulated
+Study room booking system for a university library|react,django,sql|110|personal
+Translation helper that keeps product terms consistent across app strings|python,llm|70|-
+Feature flag service for small projects|go,sql,react|130|-
+Interview practice app that gives feedback on spoken answers|python,speech recognition,llm,react|220|personal,gpu
+Backup tool that encrypts a folder and uploads it to cheap storage|go,cryptography|100|personal
+SEO audit tool for small business websites|python,seo,react|120|scraping
+Appointment booking and reminders for a local barber|react,node,sms api|90|personal
+Plagiarism checker for programming assignments|python,parsing,ml|150|personal
+Tool that generates test data that looks real but contains no personal data|python,sql|70|-
+Social network only for people who like mechanical keyboards|react,node,sql|230|personal
+App that tells you the colour of your socks from a photo|python,computer vision|50|gpu
+Personal finance coach that categorises bank statements|python,ml,react|170|personal,regulated
+Changelog writer that reads merged pull requests|python,github api,llm|55|-
+Wait time estimator for a campus cafeteria|flutter,sql|80|-
+Contract analyser that tells freelancers about risky clauses|python,llm,rag|160|regulated,personal
+Open source license checker for project dependencies|python,package managers|75|-
+Video clip maker that cuts highlights from long streams|python,computer vision,deep learning|300|gpu
+Cost monitor that warns students before cloud bills grow|python,cloud apis,react|100|personal
+Webhook debugger that records and replays requests|go,react|65|-
+Medication reminder for elderly relatives with family alerts|flutter,firebase|110|personal,regulated
+Job application tracker that reads confirmation emails|python,email api,react|120|personal
+Static site generator for research group publication pages|python,templating|60|-
+Fake news detector for social media posts|python,nlp,deep learning|260|gpu,scraping
+Queue management system for a small clinic|react,node,sql|140|personal,regulated
+Command line tool that explains confusing git states|python,git|45|-
+Carpooling app for students living in the same area|flutter,maps api,sql|200|personal
+Survey tool that works offline for field researchers|flutter,sqlite|130|personal
+Regex builder that learns from example strings|typescript,algorithms|70|-
+Tool that monitors competitors' pricing pages for changes|python,scraping|80|scraping
+Offline map of walking routes for one small town|flutter,maps|90|-
+Documentation search across a team's wiki, chat and tickets|python,rag,apis|210|personal
+Attendance system using face recognition in classrooms|python,computer vision,deep learning|240|personal,gpu,regulated
+Simple analytics for websites without cookies|go,sql,react|130|-
+Gift idea recommender based on a friend's interests|python,llm,react|60|personal
+Energy usage tracker that reads photos of electricity meters|python,ocr,flutter|120|personal
+Bug report widget that attaches screenshots and console errors|javascript,node|75|personal
+Music practice log that detects which scale was played|python,audio processing|140|-
+Landing page builder for people validating a startup idea|react,node,sql|190|personal
+Allergen scanner that reads food labels and warns the user|flutter,ocr|130|regulated,personal
