@@ -12,3 +12,5 @@ validators | services/validators/Dockerfile | .
 ideation   | services/ideation/Dockerfile   | .
 agentops   | services/agentops/Dockerfile   | .
 orchestrator | services/orchestrator/Dockerfile | .
+gateway    | services/gateway/Dockerfile   | .
+ui         | services/ui/Dockerfile        | services/ui

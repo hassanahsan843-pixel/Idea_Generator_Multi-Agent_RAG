@@ -1,0 +1,59 @@
+# M1 Web UI and the single Ingress: / -> ui, /api -> gateway.
+apiVersion: v1
+kind: Service
+metadata: { name: ui, labels: { app: ui } }
+spec:
+  selector: { app: ui }
+  ports: [{ port: 8080, targetPort: 8080, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ui, labels: { app: ui, module: m1 } }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: ui } }
+  template:
+    metadata:
+      labels: { app: ui, module: m1 }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 101 }
+      containers:
+        - name: ui
+          image: localhost:5001/ui:dev
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: API_BASE_URL, value: /api }
+          readinessProbe: { httpGet: { path: /ready, port: 8080 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          securityContext: { allowPrivilegeEscalation: false }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"       # live progress (SSE) must not be buffered
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: 64k
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - { path: /api(/|$)(.*), pathType: ImplementationSpecific, backend: { service: { name: gateway, port: { number: 8000 } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: ui }
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: ui, port: { number: 8080 } } } }
