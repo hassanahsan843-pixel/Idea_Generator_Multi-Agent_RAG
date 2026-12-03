@@ -14,6 +14,7 @@ from common.config import EngineConfig
 from common.schemas import Change
 
 ENGINE_VERSION = "m11@v1"
+NO_ESTIMATE = "No estimate of the build effort, so the feasibility gate cannot be checked."
 STEP = 0.5  # granularity of the what-would-make-GO search
 EPS = 1e-9
 
@@ -128,10 +129,12 @@ def run_gates(
                     f"need at least {cfg.min_sources} sources on {cfg.min_platforms} platforms."
                 )
         elif name == "feasibility":
+            if g.est_hours is None:  # unknown effort: the gate cannot be judged, so it is not passed
+                msgs[name] = NO_ESTIMATE
+                continue
             have = req.profile.available_hours
-            ok = g.est_hours is None or g.est_hours <= have + EPS
+            ok = g.est_hours <= have + EPS
             if not ok:
-                assert g.est_hours is not None
                 msgs[name] = (
                     f"Needs about {r2(g.est_hours)} hours but you have {r2(have)} "
                     f"({r2(req.profile.hours_per_week)} h/week x {r2(req.profile.weeks_available)} weeks x "
@@ -316,6 +319,20 @@ def compute_verdict(req: VerdictRequest, cfg: EngineConfig) -> Verdict:
             weakest_dimension=failed if failed != "duplicate" else "differentiation",
             reasons=[f"{failed.capitalize()} gate failed: {msgs[failed]}"],
             what_would_make_go=[Change(change=fix)],
+        )
+
+    if req.gates.est_hours is None:  # no other gate failed, but abstain instead of assuming the idea fits
+        return Verdict(
+            **base,
+            verdict="INSUFFICIENT_EVIDENCE",
+            stability="STABLE",
+            score=r2(score),
+            confidence=r2(confidence),
+            gates=states,
+            gate_messages=msgs,
+            missing=[NO_ESTIMATE],
+            reasons=[NO_ESTIMATE, "The system does not guess whether the idea fits your hours."],
+            what_would_make_go=[Change(change="Describe the core features and scope so the effort can be estimated.")],
         )
 
     if confidence < cfg.min_confidence - EPS:

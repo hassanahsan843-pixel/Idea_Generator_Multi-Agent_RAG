@@ -327,3 +327,14 @@ def test_whatif_with_smaller_scope_fixes_the_feasibility_gate(mk, cfg):
     req = mk(4.5, profile=prof, gates=GateInputs(n_sources=5, n_platforms=2, est_hours=200))
     assert compute_verdict(req, cfg).verdict == "NO-GO"
     assert compute_whatif(req, {"feasibility": 4.5}, cfg, est_hours=15).verdict == "GO"
+
+
+def test_missing_effort_estimate_is_never_passed(mk, cfg):
+    v = compute_verdict(mk(4.5, gates=GateInputs(n_sources=5, n_platforms=2)), cfg)
+    assert v.verdict == "INSUFFICIENT_EVIDENCE" and v.gates["feasibility"] == "skipped"
+    assert v.missing and "effort" in v.missing[0]
+
+
+def test_a_named_blocker_still_decides_when_effort_is_unknown(mk, cfg):
+    v = compute_verdict(mk(4.5, gates=GateInputs(n_sources=5, n_platforms=2, risk_blockers=["illegal scraping"])), cfg)
+    assert v.verdict == "NO-GO" and v.gates["risk"] == "fail" and v.gates["feasibility"] == "skipped"
