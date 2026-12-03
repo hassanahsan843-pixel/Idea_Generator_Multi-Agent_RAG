@@ -13,3 +13,5 @@ resources:
   - ideation.yaml
   - agentops.yaml
   - orchestrator.yaml
+  - gateway.yaml
+  - ui.yaml
