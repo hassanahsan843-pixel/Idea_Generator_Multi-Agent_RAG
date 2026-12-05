@@ -87,6 +87,11 @@ class Qdrant:
     def count(self, collection: str) -> int:
         return int(self._req("POST", f"/collections/{collection}/points/count", json={"exact": True})["count"])
 
+    def delete_cards(self, card_ids: list[str]) -> None:
+        for name in (CHUNKS, CARDS):
+            self._req("POST", f"/collections/{name}/points/delete", params={"wait": "true"},
+                      json={"filter": {"must": [{"key": "card_id", "match": {"any": card_ids}}]}})
+
     def set_payload(self, collection: str, payload: dict, card_ids: list[str]) -> None:
         self._req("POST", f"/collections/{collection}/points/payload", params={"wait": "true"}, json={
             "payload": payload, "filter": {"must": [{"key": "card_id", "match": {"any": card_ids}}]},

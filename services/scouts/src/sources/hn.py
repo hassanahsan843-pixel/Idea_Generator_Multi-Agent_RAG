@@ -1,27 +1,18 @@
 """Hacker News through the official Algolia HN Search API (https://hn.algolia.com/api).
 
-Products: "Show HN" and "Launch HN" stories. Complaints: comments that ask for something missing.
+Products: "Show HN" and "Launch HN" stories. Complaints: passages about a topic that ask for something missing.
 """
 
 import time
 from collections.abc import AsyncIterator
+from datetime import date
 
 from ..models import RawItem
 from .base import Source, from_unix
+from .passage import CUES, TOPICS, passage
 
 API = "https://hn.algolia.com/api/v1"
 ITEM = "https://news.ycombinator.com/item?id={}"
-
-COMPLAINT_PHRASES = [
-    '"I wish there was"',
-    '"I would pay for"',
-    '"is there a tool"',
-    '"why is there no"',
-    '"I\'d pay for"',
-    '"wish someone would build"',
-    '"there is no good"',
-]
-
 
 class HackerNewsSource(Source):
     name = "hackernews"
@@ -61,38 +52,37 @@ class HackerNewsSource(Source):
                 if seen >= limit:
                     return
 
-    async def _complaints(self, limit: int) -> AsyncIterator[RawItem]:
-        per_phrase = max(1, limit // len(COMPLAINT_PHRASES) + 1)
-        seen = 0
-        ids: set[str] = set()  # different phrases can match the same comment
-        for phrase in COMPLAINT_PHRASES:
-            page = 0
+    async def _complaints(self, limit: int, per_topic: int = 14, start: int | None = None) -> AsyncIterator[RawItem]:
+        """Topic + cue searches. Topics rotate daily so small scheduled runs cover all of them over time."""
+        start = date.today().toordinal() % len(TOPICS) if start is None else start
+        ids: set[str] = set()
+        total = 0
+        for n in range(len(TOPICS)):
+            words, stem = TOPICS[(start + n) % len(TOPICS)]
             got = 0
-            while got < per_phrase and seen < limit:
-                data = await self.tools.get_json(f"{API}/search", {
-                    "query": phrase, "tags": "comment", "hitsPerPage": 100, "page": page,
-                })
-                hits = data.get("hits", [])
-                if not hits:
+            for cue in CUES:
+                if total >= limit:
+                    return
+                if got >= per_topic:
                     break
-                for h in hits:
-                    text = h.get("comment_text") or ""
-                    if len(text) < 60 or h["objectID"] in ids:
+                data = await self.tools.get_json(f"{API}/search", {
+                    "query": f"{words} {cue}", "tags": "comment", "hitsPerPage": 40,
+                })
+                for h in data.get("hits", []):
+                    text = passage(h.get("comment_text") or "", stem)
+                    if not text or h["objectID"] in ids:
                         continue
                     ids.add(h["objectID"])
                     got += 1
-                    seen += 1
+                    total += 1
                     yield RawItem(
                         source=self.name, external_id=str(h["objectID"]), kind="complaint",
-                        url=ITEM.format(h["objectID"]), title=h.get("story_title") or phrase.strip('"'),
-                        text=text, published_at=from_unix(h.get("created_at_i")),
-                        metadata={"points": h.get("points"), "story_id": h.get("story_id"), "phrase": phrase},
+                        url=ITEM.format(h["objectID"]), title=f"{words}: {text[:90]}", text=text,
+                        published_at=from_unix(h.get("created_at_i")),
+                        metadata={"topic": words, "story_title": h.get("story_title"), "story_id": h.get("story_id")},
                     )
-                    if got >= per_phrase or seen >= limit:
+                    if got >= per_topic or total >= limit:
                         break
-                page += 1
-                if page >= data.get("nbPages", 0):
-                    break
 
     async def _search(self, query: str, limit: int) -> AsyncIterator[RawItem]:
         data = await self.tools.get_json(f"{API}/search", {
@@ -117,3 +107,11 @@ class HackerNewsSource(Source):
             metadata={"points": h.get("points"), "num_comments": h.get("num_comments"),
                       "product_url": h.get("url")},
         )
+
+
+class HackerNewsComplaints(HackerNewsSource):
+    """Only the topic-specific complaints (used to refresh demand evidence)."""
+
+    async def items(self, limit: int, query: str | None = None) -> AsyncIterator[RawItem]:
+        async for it in self._complaints(limit, start=0):
+            yield it

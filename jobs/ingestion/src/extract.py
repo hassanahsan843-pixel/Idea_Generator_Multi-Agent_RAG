@@ -148,7 +148,8 @@ def to_card(raw: dict[str, Any]) -> dict[str, Any]:
         name, summary = raw["title"], md.get("one_liner") or first_sentence(body)
     elif kind == "complaint":
         name = clean(raw["title"])[:120] or "Complaint"
-        summary = find_problem(body) or first_sentence(body)
+        asked = next((s for s in _SENT.split(body) if NEED_CUE.search(s)), "")  # the sentence that asks
+        summary = asked or find_problem(body) or first_sentence(body)
     else:
         name, summary = clean(raw["title"])[:120], first_sentence(body)
 
@@ -180,8 +181,28 @@ def to_card(raw: dict[str, Any]) -> dict[str, Any]:
         "text": full[:6000],
         "metadata": {k: v for k, v in md.items() if k in (
             "points", "num_comments", "stars", "topics", "tags", "industry", "batch", "product_url",
-            "homepage", "website", "repo", "comments", "subreddit", "votes", "team_size")},
+            "homepage", "website", "repo", "comments", "subreddit", "votes", "team_size", "topic")},
     }
+
+
+NEED_CUE = re.compile(
+    r"\bi wish\b(?! (you|him|her|them|everyone|this company|the (author|company|team)))|\bwish (there|someone)\b|\b(would|i'?d) (happily |gladly )?pay\b|\bis there (a|an|any)\b|"
+    r"\bfrustrat|\bannoying\b|\bpainful\b|\btedious\b|\bno (good|decent|easy)\b|\blooking for (a|an)\b",
+    re.IGNORECASE,
+)
+SOFTWARE_NOUN = re.compile(
+    r"\b(tool|app|apps|software|website|site|service|platform|api|extension|plugin|library|program|product|dashboard|"
+    r"tracker|manager|editor|client|bot|system|solution|automat\w+|feature)\b",
+    re.IGNORECASE,
+)
+
+
+def is_useful_complaint(raw: dict[str, Any]) -> bool:
+    """Complaints are demand evidence, so a generic remark is not kept: one sentence must both complain or ask
+    and be about software. Topic-scouted passages were already checked; GitHub feature requests are specific."""
+    if raw["kind"] != "complaint" or raw["source"] == "github" or (raw.get("metadata") or {}).get("topic"):
+        return True
+    return any(NEED_CUE.search(s) and SOFTWARE_NOUN.search(s) for s in _SENT.split(clean(raw.get("text") or "")))
 
 
 def chunk(card: dict[str, Any], size: int = 900, overlap: int = 150) -> list[dict[str, Any]]:

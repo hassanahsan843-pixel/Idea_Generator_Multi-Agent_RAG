@@ -101,3 +101,16 @@ def test_vectors_are_written_before_rows(engine, qdrant, ingestor):
     with pytest.raises(RuntimeError):
         ingestor.run()
     assert count(engine, cards) == 0
+
+
+GENERIC = {"source": "hackernews", "external_id": "77", "kind": "complaint", "url": "https://news.ycombinator.com/item?id=77",
+           "title": "Method Contracts", "text": "I wish him well. The weather was bad all week."}
+NEEDED = {"source": "hackernews", "external_id": "78", "kind": "complaint", "url": "https://news.ycombinator.com/item?id=78",
+          "title": "invoicing", "text": "I wish there was a tool that chased unpaid invoices."}
+
+
+def test_generic_complaints_are_not_ingested(engine, ingestor):
+    add_raw(engine, [GENERIC, NEEDED])
+    st = ingestor.run()
+    assert (st.processed, st.added, st.dropped) == (2, 1, 1)
+    assert ingestor.run().processed == 0  # the dropped item is not retried

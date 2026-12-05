@@ -2,43 +2,43 @@
 # relevant: card ids judged relevant to the query (any chunk of the card counts).
 # Labels are DRAFTS until both members have checked them: set `checked_by` when you have.
 # Workflow: python eval/retrieval/build_pool.py  -> eval/retrieval/pool.md (candidates per query) -> edit `relevant`.
-version: q1
+version: q2   # q2: draft labels added for the topic-specific complaint cards
 labelled_by: "DRAFT by AI from pooled candidates (pool.md) - must be checked by Ahsan Khalid and Hussain Ali"
 checked_by: []   # add your names once you have reviewed every label
 queries:
   - id: q01
     text: flashcards and spaced repetition for students preparing for exams
-    relevant: [card_bbe846147b, card_72b8fc8857, card_d4136a6793]
+    relevant: [card_bbe846147b, card_72b8fc8857, card_d4136a6793, card_9bc156798c, card_b581b33899, card_9c5c6ecac0, card_1cfdc411a8, card_97e146bd30, card_be205eccb9]
   - id: q02
     text: invoicing and getting paid for freelancers
-    relevant: [card_5188c1249f, card_a4906ca60e, card_f99846835a, card_1538b72baf]
+    relevant: [card_5188c1249f, card_a4906ca60e, card_f99846835a, card_1538b72baf, card_207a8f7c83]
   - id: q03
     text: AI meeting notes and transcription
-    relevant: [card_df7347cc29, card_c1fa3ea7e0, card_25931cd6a1, card_1e29b56922, card_33348b2b82, card_0450a0d21b]
+    relevant: [card_df7347cc29, card_c1fa3ea7e0, card_25931cd6a1, card_1e29b56922, card_33348b2b82, card_0450a0d21b, card_6a75cf35c9, card_90a84d67e2, card_9a439f5a60, card_a248b2d8fe, card_6ff051ac34, card_bb29dc8a94]
   - id: q04
     text: self-hosted open source password manager
-    relevant: [card_082fb9b682]
+    relevant: [card_082fb9b682, card_030a9ddf67, card_d2af917f93, card_f76cdf3b22, card_0ca0a985c0]
   - id: q05
     text: appointment scheduling software for clinics and doctors
-    relevant: [card_1a6aa2eb08, card_b574faf36f, card_0eb0c2ba6f, card_e17bc03355, card_d6522d2a1b]
+    relevant: [card_1a6aa2eb08, card_b574faf36f, card_0eb0c2ba6f, card_e17bc03355, card_d6522d2a1b, card_b6cac26ded]
   - id: q06
     text: screening and interviewing job candidates with AI
-    relevant: [card_f980f50a00, card_ffaff6d1b0, card_0245203ead, card_54fd2670d1]
+    relevant: [card_f980f50a00, card_ffaff6d1b0, card_0245203ead, card_54fd2670d1, card_3d736e6e72, card_4fb5080f1c]
   - id: q07
     text: personal finance budgeting app
-    relevant: [card_486841b734, card_95d9ab49e2]
+    relevant: [card_486841b734, card_95d9ab49e2, card_c3a81af0ce, card_6660e01aaf, card_360f26cdd0]
   - id: q08
     text: slow CI builds and continuous integration pipelines
-    relevant: [card_53d255f95f, card_8189db4c4a, card_1b5c30e91a, card_339e90ec04]
+    relevant: [card_53d255f95f, card_8189db4c4a, card_1b5c30e91a, card_339e90ec04, card_52c91d3484, card_c318cc6606]
   - id: q09
     text: inventory management for small online stores
-    relevant: [card_9960458c00, card_64d4851ba6, card_320a88bbdc, card_a22f817ce1, card_64a3dba015]
+    relevant: [card_9960458c00, card_64d4851ba6, card_320a88bbdc, card_a22f817ce1, card_64a3dba015, card_d03b41cbaa]
   - id: q10
     text: automated code review using large language models
     relevant: [card_cc3bb2cacc, card_d791266b04, card_867a4a9127]
   - id: q11
     text: markdown note-taking app with local files
-    relevant: [card_1028e50ead, card_31d06ef580, card_144bed30db, card_bbe846147b, card_46995e4b20, card_b0426d7b13, card_f83ce99ba1, card_16962550c6]
+    relevant: [card_1028e50ead, card_31d06ef580, card_144bed30db, card_bbe846147b, card_46995e4b20, card_b0426d7b13, card_f83ce99ba1, card_16962550c6, card_f051e662aa, card_804dcd31d0, card_87849c6e15, card_20b92f68d3]
   - id: q12
     text: tracking carbon emissions for companies
     relevant: []   # coverage gap: nothing relevant in the KB; excluded from averages
@@ -47,34 +47,34 @@ queries:
     relevant: [card_1681b7e844, card_3a316e14fa, card_ff1755c6e6, card_ca54e5b564, card_a337b6f185, card_42a60d3a53, card_b18026af36]
   - id: q14
     text: property management for landlords and tenants
-    relevant: [card_6a76e40464, card_6941c96a06, card_90767bc138, card_3ff350a9fd]
+    relevant: [card_6a76e40464, card_6941c96a06, card_90767bc138, card_3ff350a9fd, card_b433b1ff30]
   - id: q15
     text: web scraping and extracting structured data from websites
-    relevant: [card_844343774a, card_1415b5fd34, card_e61b45a7e8, card_3f36aeeb01, card_505f82e974, card_1008431456]
+    relevant: [card_844343774a, card_1415b5fd34, card_e61b45a7e8, card_3f36aeeb01, card_505f82e974, card_1008431456, card_9acfb9272d, card_8f10c73f60, card_00c15ee878, card_b4706609ae]
   - id: q16
     text: learning a foreign language with an app
-    relevant: [card_ff66f896ab, card_215ab8c5a1, card_d4136a6793, card_9bfb9d179a, card_e33d5deba1, card_31d143477f]
+    relevant: [card_ff66f896ab, card_215ab8c5a1, card_d4136a6793, card_9bfb9d179a, card_e33d5deba1, card_31d143477f, card_b942d9eae1, card_9c5c6ecac0, card_b581b33899, card_0a742d725f, card_fdc94bb7e3]
   - id: q17
     text: log monitoring and observability for developers
     relevant: [card_ce7d91c468, card_4b07d91ac7, card_9f0f25b1cf, card_cc38a129d3, card_7e6323662e, card_fd2a100011, card_ce2107c2a4, card_be7bccb7f7, card_09921899a6, card_13028d2029, card_c571bcd3a7]
   - id: q18
     text: customer support chatbot for businesses
-    relevant: [card_c016121440, card_8678b26968, card_215a95d9a8, card_56303eb4cc, card_7caafeb9df]
+    relevant: [card_c016121440, card_8678b26968, card_215a95d9a8, card_56303eb4cc, card_7caafeb9df, card_b57fd07acf, card_2211433be9, card_545b0c120f, card_370b9796d3]
   - id: q19
     text: restaurants and food ordering
-    relevant: [card_383460adc7, card_1ec1f2ca76, card_1d377146c2, card_cb413eefb4, card_5df4b4978c, card_fd3f952e76, card_c14e03e8be]
+    relevant: [card_383460adc7, card_1ec1f2ca76, card_1d377146c2, card_cb413eefb4, card_5df4b4978c, card_fd3f952e76, card_c14e03e8be, card_aeaac8c162, card_ddd93101c5, card_ede377510c, card_d57d7b329e]
   - id: q20
     text: API testing and mocking tools
-    relevant: [card_5534e3235c, card_058cc6ca3e, card_8378a34f32, card_a552798f87]
+    relevant: [card_5534e3235c, card_058cc6ca3e, card_8378a34f32, card_a552798f87, card_524db35730]
   - id: q21
     text: I wish there was a better way to manage my reading list and bookmarks
-    relevant: [card_8000a517c5, card_0ceca754d8, card_c6712a581e, card_082fb9b682, card_e7f3dff242]
+    relevant: [card_8000a517c5, card_0ceca754d8, card_c6712a581e, card_082fb9b682, card_e7f3dff242, card_be7fd18283, card_8a0b5bee20, card_8a93a6316f, card_3f405cc82a, card_2d42d567b5]
   - id: q22
     text: video editing for content creators
-    relevant: [card_c62bc9020f, card_4b20a0ec55, card_94716ac2f2, card_122a1f2b05, card_780f3305f8]
+    relevant: [card_c62bc9020f, card_4b20a0ec55, card_94716ac2f2, card_122a1f2b05, card_780f3305f8, card_3cf11b6d6a, card_30b1a2f360, card_31c533885e]
   - id: q23
     text: home automation and smart home devices
     relevant: []   # coverage gap: nothing relevant in the KB; excluded from averages
   - id: q24
     text: tax and bookkeeping for small businesses
-    relevant: [card_1c31106872, card_e2864174f9, card_a804a07800, card_8e8f959a40, card_8096993791, card_1538b72baf, card_907a8a0e1e]
+    relevant: [card_1c31106872, card_e2864174f9, card_a804a07800, card_8e8f959a40, card_8096993791, card_1538b72baf, card_907a8a0e1e, card_dde6a51f10, card_badf8a092c]

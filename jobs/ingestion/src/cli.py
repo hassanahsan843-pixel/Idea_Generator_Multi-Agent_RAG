@@ -12,6 +12,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -77,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
     lr = sub.add_parser("load-raw")
     lr.add_argument("--path", required=True)
     sub.add_parser("stats")
+    pr = sub.add_parser("prune", help="delete complaint cards that fail the quality rule")
+    pr.add_argument("--keep-from", help="a file whose card ids must be kept (e.g. the retrieval labels)")
     sub.add_parser("repair", help="re-index cards that have no vectors in Qdrant")
     rs = sub.add_parser("reset", help="delete all cards + vectors and mark raw items unprocessed")
     rs.add_argument("--yes", action="store_true", required=True)
@@ -99,6 +102,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"inserted {load_raw(engine, Path(a.path))} raw items")
     elif a.cmd == "repair":
         print(f"repaired {Ingestor(engine, q).repair()} cards")
+    elif a.cmd == "prune":
+        labelled = Path(a.keep_from).read_text(encoding="utf-8") if a.keep_from else ""
+        keep = set(re.findall(r"card_[0-9a-f]{10}", labelled))
+        print(f"pruned {Ingestor(engine, q).prune(keep)} generic complaint cards")
     elif a.cmd == "stats":
         print(json.dumps(stats(engine, q), indent=2))
     elif a.cmd == "reset":

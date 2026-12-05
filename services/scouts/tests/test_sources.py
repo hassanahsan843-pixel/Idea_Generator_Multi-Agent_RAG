@@ -25,10 +25,11 @@ def test_hn_walks_show_hn_backwards_and_collects_complaints():
     page1 = {"hits": [hn_story(1, 300), hn_story(2, 200)]}
     page2 = {"hits": [hn_story(3, 100)]}
     complaint = {"hits": [
-        {"objectID": "c1", "comment_text": "short", "created_at_i": 50},
-        {"objectID": "c2", "comment_text": "I wish there was a tool that exported Notion to Anki decks "
-                                           "without losing images.", "story_title": "Ask HN", "created_at_i": 60},
-    ], "nbPages": 1}
+        {"objectID": "c1", "comment_text": "I wish it would rain. Nothing about software here at all, sorry.",
+         "created_at_i": 50},
+        {"objectID": "c2", "comment_text": "Invoicing is my worst chore. I wish there was a tool that chased unpaid "
+                                           "invoices for me.", "story_title": "Ask HN", "created_at_i": 60},
+    ]}
     tools = FakeTools({f"{HN}/search_by_date": [page1, page2, {"hits": []}], f"{HN}/search": [complaint]})
     items = collect(HackerNewsSource(tools), limit=5)
     products = [i for i in items if i.kind == "product"]
@@ -37,7 +38,18 @@ def test_hn_walks_show_hn_backwards_and_collects_complaints():
     assert "created_at_i<200" in tools.calls[1][1]["numericFilters"]  # cursor moved back in time
     assert products[0].url == "https://news.ycombinator.com/item?id=1"
     assert products[0].metadata["product_url"] == "https://tool1.dev"
-    assert [c.external_id for c in complaints] == ["c2"]  # too-short comments are skipped
+    assert [c.external_id for c in complaints] == ["c2"]  # off-topic comment is not evidence
+    assert complaints[0].metadata["topic"] and complaints[0].metadata["story_title"] == "Ask HN"
+
+
+def test_passage_needs_cue_topic_and_software_together():
+    from src.sources.passage import passage
+
+    good = "I run a small studio. Sending invoices is painful and I wish there was an app for it. Bye."
+    assert "invoices is painful" in passage(good, "invoic")
+    far = "Invoices are fine. The weather is nice. We had lunch. I wish there was a better app for maps."
+    assert passage(far, "invoic") == ""  # the topic is not near the complaint
+    assert passage("I wish invoices would simply vanish from my whole life forever.", "invoic") == ""  # no software
 
 
 def test_github_repos_without_description_are_skipped():

@@ -15,6 +15,7 @@
   - Recall@10: 0.700 (dense), 0.614 (BM25), 0.746 (hybrid), **0.795 (hybrid + rerank)**.
   - MRR@10: 0.750, 0.820, 0.793, **0.868**.
   - nDCG@10: 0.639, 0.591, 0.687, **0.739**.
+- **Re-measured on label set q2** (after adding topic-specific complaints): hybrid + rerank is still best on Recall@10 (0.616 vs dense 0.604), MRR@10 (0.829 vs 0.689) and nDCG@10 (0.620 vs 0.576), but dense is ahead on Recall@5 (0.367 vs 0.337) and the Recall@10 margin is now small.
 - **Cost:**
   - p50 latency rises from about 58 ms to about 850 ms per query on CPU.
   - About 90 MB more model in the KB image.

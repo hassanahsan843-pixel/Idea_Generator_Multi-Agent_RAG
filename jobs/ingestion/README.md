@@ -15,13 +15,14 @@ These counts are from the committed snapshot `data/snapshots/cards.jsonl.gz`:
 
 | | Count |
 |---|---|
-| Cards | **2,603** (minimum required: 1,500) |
-| Hacker News | 1,085 |
+| Cards | **2,744** (minimum required: 1,500) |
+| Hacker News | 1,226 |
 | YC | 899 |
 | GitHub | 619 |
 | Products | 2,059 |
-| Complaints | 544 |
-| Chunks | 3,362 |
+| Complaints | 685 |
+
+**Complaint quality:** Hacker News complaints are collected per topic (`services/scouts/src/sources/passage.py`) and only the passage that asks or complains is stored. A complaint without topic must have one sentence that both asks and concerns software, or it is dropped. `python -m src.cli prune --keep-from ../../eval/retrieval/queries.yaml` applies the rule to existing cards. On 12 sample ideas, the share of the top 5 complaints that pass the critic's relevance gate rose from 78% to 98%. This is a proxy measured with our own models, not a human judgement, and some off-topic or weak complaints remain.
 
 ## Repeatable without duplicates
 
@@ -44,6 +45,7 @@ These counts are from the committed snapshot `data/snapshots/cards.jsonl.gz`:
 python -m src.cli migrate
 python -m src.cli run [--source hackernews] [--limit N]
 python -m src.cli stats
+python -m src.cli prune --keep-from ../../eval/retrieval/queries.yaml
 python -m src.cli snapshot --out data/snapshots/cards.jsonl.gz
 python -m src.cli load-snapshot --path data/snapshots/cards.jsonl.gz   # fresh cluster, no internet
 python -m src.cli reset --yes        # dev only: delete cards and vectors, keep raw items
