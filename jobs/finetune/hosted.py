@@ -63,7 +63,7 @@ class Chat:
                 continue
             if r.status_code == 429 or r.status_code >= 500:
                 wait = float(r.headers.get("retry-after", 2 ** (attempt + 1)))
-                if wait > 300:
+                if wait > 3600:  # an hour or more means the daily limit: stop, progress is saved
                     raise Quota(f"provider asks to wait {wait:.0f}s")
                 self.sleep(wait)
                 continue

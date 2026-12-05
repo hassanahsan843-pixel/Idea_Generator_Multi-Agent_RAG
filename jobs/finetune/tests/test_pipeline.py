@@ -89,7 +89,7 @@ def test_metrics(rows):
 
 
 def test_daily_quota_stops_cleanly():
-    transport = httpx.MockTransport(lambda r: httpx.Response(429, headers={"retry-after": "3600"}))
+    transport = httpx.MockTransport(lambda r: httpx.Response(429, headers={"retry-after": "7200"}))
     with pytest.raises(Quota):
         Chat(base="http://x", model="m", key="k", transport=transport)("s", "u")
 
