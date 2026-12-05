@@ -48,3 +48,11 @@ def test_html_entities_and_tags_are_cleaned():
 
     assert clean("I&#x27;d pay <i>for</i> this&nbsp;tool") == "I'd pay for this tool"
     assert "&#x27;" not in clean("it&#x27;s")
+
+
+def test_topic_complaint_summary_is_the_sentence_that_asks():
+    card = to_card({"source": "hackernews", "external_id": "5", "kind": "complaint", "url": "u", "title": "invoice: x",
+                    "text": "Just signed up. Chasing invoices is slow. I wish there was an app that did it.",
+                    "metadata": {"topic": "invoice"}})
+    assert card["summary"] == "I wish there was an app that did it."
+    assert card["metadata"]["topic"] == "invoice"

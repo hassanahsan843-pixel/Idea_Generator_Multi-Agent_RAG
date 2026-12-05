@@ -123,5 +123,5 @@ def test_scoring_contract_enforces_the_evidence_rule():
 def test_load_rubric_latest_and_pinned():
     from common.rubrics import load_rubric
 
-    assert load_rubric("risk")["rubric_version"] == "risk@v1"
+    assert load_rubric("risk")["rubric_version"] == "risk@v2"
     assert load_rubric("risk", 1)["anchors"][0]
