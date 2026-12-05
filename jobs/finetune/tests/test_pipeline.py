@@ -96,3 +96,17 @@ def test_daily_quota_stops_cleanly():
 
 def test_committed_notebook_is_current():
     assert json.loads((REPO / "jobs/finetune/train.ipynb").read_text()) == notebook()
+
+
+def test_bare_card_id_is_accepted(rows):
+    r = rows[0]
+    card = r["evidence"][0]["evidence_id"].split("#")[0]
+    reply = json.dumps({"score": 3, "confidence": 0.8, "evidence_ids": [card], "reason": "r"})
+    assert L.clean(reply, r)["score"] == 3
+
+
+def test_network_drop_stops_cleanly():
+    def fail(_):
+        raise httpx.ConnectError("down")
+    with pytest.raises(Quota):
+        Chat(base="http://x", model="m", key="k", transport=httpx.MockTransport(fail), sleep=lambda _: None)("s", "u")

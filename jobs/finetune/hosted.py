@@ -54,7 +54,13 @@ class Chat:
         headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
         for attempt in range(6):
             t = time.perf_counter()
-            r = self.http.post(f"{self.base}/chat/completions", json=body, headers=headers)
+            try:
+                r = self.http.post(f"{self.base}/chat/completions", json=body, headers=headers)
+            except httpx.TransportError as e:  # network drop: wait and retry, then stop cleanly (progress is saved)
+                if attempt == 5:
+                    raise Quota(f"network error: {e}") from None
+                self.sleep(15 * (attempt + 1))
+                continue
             if r.status_code == 429 or r.status_code >= 500:
                 wait = float(r.headers.get("retry-after", 2 ** (attempt + 1)))
                 if wait > 300:

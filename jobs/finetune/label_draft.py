@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from common.llm import parse_json
 from common.rubrics import load_rubric
-from common.scoring import ScoreOutput, system_prompt
+from common.scoring import ScoreOutput, resolve_ids, system_prompt
 from common_io import LABELLED, RAW, read_jsonl, write_jsonl
 from hosted import Chat, Quota
 
@@ -21,8 +21,7 @@ def clean(content: str, row: dict) -> dict | None:
         out = ScoreOutput.model_validate(parse_json(content))
     except (ValueError, ValidationError):
         return None
-    allowed = {e["evidence_id"] for e in row["evidence"]}
-    ids = [i for i in dict.fromkeys(out.evidence_ids) if i in allowed]
+    ids = resolve_ids(out.evidence_ids, {e["evidence_id"] for e in row["evidence"]})
     if not ids:
         return {"score": 0.0, "confidence": 0.0, "evidence_ids": [], "reason": out.reason or "No supporting evidence."}
     return {"score": round(out.score * 2) / 2, "confidence": round(out.confidence, 2), "evidence_ids": ids,
@@ -40,15 +39,16 @@ def draft(rows: list[dict], done: list[dict], chat, save, limit: int | None = No
     # test rows first: they are the ones that must be hand-checked
     todo.sort(key=lambda r: r["split"] != "test")
     for n, row in enumerate(todo[:limit], 1):
-        label = None
+        label, raw = None, ""
         for _ in range(2):
-            label = clean(chat(hosted_system(row), row["user"])["content"], row)
+            raw = chat(hosted_system(row), row["user"])["content"]
+            label = clean(raw, row)
             if label:
                 break
         if not label:
             print(f"skipped {row['id']}: no valid JSON", file=sys.stderr)
             continue
-        done.append({**row, "label": label, "drafted_by": chat.model, "checked_by": None})
+        done.append({**row, "label": label, "raw": raw[:2000], "drafted_by": chat.model, "checked_by": None})
         save(done)
         print(f"{n}/{len(todo)} {row['id']} -> {label['score']}", flush=True)
     return done

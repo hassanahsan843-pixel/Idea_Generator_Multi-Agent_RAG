@@ -10,7 +10,7 @@ import argparse
 from pydantic import ValidationError
 
 from common.llm import parse_json
-from common.scoring import ScoreOutput
+from common.scoring import ScoreOutput, resolve_ids
 from common_io import DATA, read_jsonl, write_jsonl
 from hosted import Chat, setting
 from label_draft import hosted_system
@@ -35,7 +35,7 @@ def metrics(test: list[dict], preds: list[dict], price_in: float = 0.0, price_ou
         errors.append(abs(out.score - row["label"]["score"]))
         allowed = {e["evidence_id"] for e in row["evidence"]}
         cited += len(out.evidence_ids)
-        real += sum(i in allowed for i in out.evidence_ids)
+        real += sum(bool(resolve_ids([i], allowed)) for i in out.evidence_ids)
     n = len(test)
     return {
         "n": n,
