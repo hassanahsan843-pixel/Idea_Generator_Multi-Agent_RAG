@@ -186,7 +186,8 @@ def to_card(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 NEED_CUE = re.compile(
-    r"\bi wish\b(?! (you|him|her|them|everyone|this company|the (author|company|team)))|\bwish (there|someone)\b|\b(would|i'?d) (happily |gladly )?pay\b|\bis there (a|an|any)\b|"
+    r"\bi wish\b(?! (you|him|her|them|everyone|this company|the (author|company|team)))|"
+    r"\bwish (there|someone)\b|\b(would|i'?d) (happily |gladly )?pay\b|\bis there (a|an|any)\b|"
     r"\bfrustrat|\bannoying\b|\bpainful\b|\btedious\b|\bno (good|decent|easy)\b|\blooking for (a|an)\b",
     re.IGNORECASE,
 )
