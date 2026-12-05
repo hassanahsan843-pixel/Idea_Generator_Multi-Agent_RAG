@@ -2,7 +2,7 @@
 # Nightly evaluation (Jenkins timer build): run the retrieval evaluation as a Kubernetes Job against the live KB
 # and compare with the stored baseline. Fails if hybrid_rerank drops more than TOLERANCE.
 # Runs as its own Job: exec-ing it inside the serving kb pod OOM-killed the KB server (models loaded twice).
-# TODO (Hussain, M13): add the verdict evaluation Job here when the harness exists.
+# The verdict evaluation is a separate Job: scripts/check_verdict_eval.sh.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1  # Git Bash on Windows would rewrite /eval paths; no effect on Linux
 NS=${NS:-idea-validator}
