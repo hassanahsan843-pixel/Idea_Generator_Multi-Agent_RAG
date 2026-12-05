@@ -27,7 +27,12 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). Contracts betw
 | M7 Analyst | done: 40 niches, trends and 7 evidence-backed gaps |
 | M12 Critic | done |
 | Kubernetes and NetworkPolicy | done: verified on kind + Calico |
-| M1–M3, M8, M9, M10, M11, M13, CI, Jenkins | in progress |
+| M11 Verdict engine | done: 49 tests, 100% line coverage |
+| M1 UI + gateway, M2, M3, M8, M9, M13 | code and unit tests done; not yet run together on the cluster |
+| GitHub Actions | done: lint, types, unit tests, UI tests, retrieval gate, image builds with Trivy, manifests |
+| M10t Fine-tuning | pipeline built; labels being drafted; not trained yet |
+| Evaluation harness | built; waiting for both members' labels and a cluster run |
+| M10 serving, Grafana, Jenkins runs | in progress |
 
 ## Run on Kubernetes (kind)
 
