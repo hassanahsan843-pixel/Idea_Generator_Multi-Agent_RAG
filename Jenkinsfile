@@ -54,6 +54,7 @@ pipeline {
       steps {
         withCredentials([file(credentialsId: 'kubeconfig-kind', variable: 'KUBECONFIG')]) {
           sh 'bash scripts/check_eval.sh'
+          sh 'bash scripts/check_verdict_eval.sh'
         }
       }
     }

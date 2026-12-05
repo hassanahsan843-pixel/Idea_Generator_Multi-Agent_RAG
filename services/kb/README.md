@@ -28,18 +28,19 @@ The KB is the searchable memory of ideas and the **source of every piece of evid
 
 ## Retrieval quality
 
-Measured on 24 queries, 22 of them scored, at card level (`eval/retrieval`):
+Measured on 24 queries, 22 of them scored, at card level (`eval/retrieval`), label set **q2** (165 relevant cards):
 
 | Mode | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | p50 latency |
 |---|---|---|---|---|---|
-| dense | 0.461 | 0.700 | 0.750 | 0.639 | 56 ms |
-| sparse (BM25) | 0.465 | 0.614 | 0.820 | 0.591 | 55 ms |
-| hybrid (RRF) | 0.482 | 0.746 | 0.793 | 0.687 | 58 ms |
-| **hybrid + rerank** (default) | **0.530** | **0.795** | **0.868** | **0.739** | 847 ms |
+| dense | 0.367 | 0.604 | 0.689 | 0.576 | 56 ms |
+| sparse (BM25) | 0.293 | 0.491 | 0.764 | 0.501 | 54 ms |
+| hybrid (RRF) | 0.338 | 0.576 | 0.760 | 0.570 | 56 ms |
+| **hybrid + rerank** (default) | 0.337 | **0.616** | **0.829** | **0.620** | 723 ms |
 
+- **Not comparable with q1** (hybrid + rerank Recall@10 0.795): the snapshot gained topic-specific complaints and the labels went from 108 to 165, so queries with many relevant cards cannot fit them all into 10 results.
 - **Gate:** `eval/retrieval/test_retrieval.py` fails CI if hybrid+rerank drops more than 0.02 below `baseline.json`.
-- **Labels are drafts:** relevance labels were drafted from pooled candidates (`pool.md`) and must be checked by both members (`checked_by` in `queries.yaml`).
-- **Coverage gaps:** two queries, carbon tracking and smart home, have no relevant cards. They are kept as known coverage gaps.
+- **Labels are drafts:** both sets were drafted with an AI tool from pooled candidates and must be checked by both members (`checked_by` in `queries.yaml`). Unlabelled relevant cards may still exist.
+- **Coverage gaps:** carbon tracking and smart home have no labelled cards.
 
 ## Docker
 

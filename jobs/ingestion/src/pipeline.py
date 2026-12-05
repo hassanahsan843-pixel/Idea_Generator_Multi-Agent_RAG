@@ -27,7 +27,7 @@ from sqlalchemy.engine import Engine
 from kbcore.db import card_sources, cards, chunks, ingestion_runs, raw_items
 from kbcore.qdrant import CARDS, CHUNKS, Qdrant, point_id
 
-from .extract import chunk, to_card
+from .extract import chunk, is_useful_complaint, to_card
 
 MERGE_SIM = 0.85
 DROP_SIM = 0.97
@@ -106,7 +106,13 @@ class Ingestor:
         return stats
 
     # ---------------------------------------------------------------- batches
-    def _process_batch(self, rows: list[dict], stats: RunStats) -> None:
+    def _process_batch(self, batch: list[dict], stats: RunStats) -> None:
+        rows = [r for r in batch if is_useful_complaint(r)]
+        stats.dropped += len(batch) - len(rows)
+        stats.processed += len(batch) - len(rows)
+        if not rows:
+            self._mark_processed(batch)
+            return
         drafts = [to_card(r) for r in rows]
         vecs = np.asarray(self.emb.dense([card_vector_text(c) for c in drafts]), dtype=np.float32)
 
@@ -168,13 +174,35 @@ class Ingestor:
             batch_vecs.append((c["source"], c["id"], v))
 
         self._write(new_cards, new_sources)
-        with self.engine.begin() as conn:
-            conn.execute(update(raw_items).where(raw_items.c.id.in_([r["id"] for r in rows])).values(processed=True))
+        self._mark_processed(batch)
         if merged_ids:
             self._refresh_platforms(sorted(set(merged_ids)))
         stats.processed += len(rows)
         stats.added += len(new_cards)
         stats.card_ids.extend(c["id"] for c, _ in new_cards)
+
+    def _mark_processed(self, rows: list[dict]) -> None:
+        with self.engine.begin() as conn:
+            conn.execute(update(raw_items).where(raw_items.c.id.in_([r["id"] for r in rows])).values(processed=True))
+
+    def prune(self, keep: set[str]) -> int:
+        """Delete complaint cards that fail the current quality rule (cards in `keep` stay). Returns how many."""
+        with self.engine.connect() as conn:
+            rows = conn.execute(select(cards.c.id, cards.c.source, cards.c.kind, cards.c.text, cards.c.metadata)
+                                .where(cards.c.kind == "complaint", cards.c.source != "github")).all()
+            topical = {cid for (cid,) in conn.execute(
+                select(card_sources.c.card_id).join(raw_items, raw_items.c.id == card_sources.c.raw_item_id)
+                .where(raw_items.c.metadata["topic"].as_string().is_not(None)))}
+        bad = [r.id for r in rows if r.id not in keep and r.id not in topical
+               and not is_useful_complaint({"kind": r.kind, "source": r.source, "text": r.text, "metadata": {}})]
+        for i in range(0, len(bad), BATCH):
+            part = bad[i:i + BATCH]
+            with self.engine.begin() as conn:
+                for table in (chunks, card_sources):
+                    conn.execute(table.delete().where(table.c.card_id.in_(part)))
+                conn.execute(cards.delete().where(cards.c.id.in_(part)))
+            self.q.delete_cards(part)
+        return len(bad)
 
     def _write(self, new_cards: list[tuple[dict, np.ndarray]], new_sources: list[dict]) -> None:
         """Vectors first, rows second. Qdrant upserts are idempotent, and a card only counts as ingested once its
