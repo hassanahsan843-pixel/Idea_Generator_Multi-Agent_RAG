@@ -40,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         dir: [libs/common, services/verdict, services/profile, services/validators, services/ideation, services/agentops,
-              services/orchestrator, services/gateway, services/tools, services/scouts, services/kb, services/analyst, services/critic, jobs/ingestion, jobs/finetune]
+              services/orchestrator, services/gateway, services/tools, services/scouts, services/kb, services/analyst, services/critic, jobs/ingestion, jobs/finetune, jobs/evaluation]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
