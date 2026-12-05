@@ -87,7 +87,7 @@ def test_budget_view_and_extension(client):
 
 def test_registry_lists_prompt_rubric_and_config_versions(client):
     r = client.get("/registry").json()
-    assert r["prompts"]["ideator"] == "ideator@v1" and r["rubrics"]["risk"] == "risk@v1"
+    assert r["prompts"]["ideator"] == "ideator@v1" and r["rubrics"]["risk"] == "risk@v2"
     assert r["config"]["thresholds"] == "t1" and r["config"]["weights"] == "w1"
 
 

@@ -6,7 +6,7 @@ Scouts bring in new public items from at least 3 sources. Every request goes thr
 
 | Source key | Platform | Products | Complaints | Keys |
 |---|---|---|---|---|
-| `hn` | Hacker News (official Algolia API) | Show HN / Launch HN with at least 5 points | Comments such as "I wish there was…" or "I would pay for…" | none |
+| `hn` | Hacker News (official Algolia API) | Show HN / Launch HN with at least 5 points | Passages where a complaint meets a topic (`--source hn-complaints`) | none |
 | `github` | GitHub REST API | Repositories found by topic | Issues labelled `feature request` | optional `GITHUB_TOKEN` (3× faster) |
 | `yc` | YC directory (open yc-oss export) | Companies, newest batch first | — | none |
 | `reddit` | Reddit official API | Top posts in startup subreddits | "I wish there was…" search | `REDDIT_CLIENT_ID/SECRET` |

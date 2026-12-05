@@ -5,6 +5,7 @@ import json
 import time
 
 from common import DIMENSIONS
+from common.rubrics import load_rubric
 from src.runner import ValidateRequest, resolve_duplicate, run_validation
 from tests.conftest import Fakes, item
 
@@ -17,7 +18,7 @@ async def test_happy_path_returns_six_cited_scores_and_gate_inputs(fakes, make_d
     r = await run_validation(make_deps(), req(profile))
     assert [s.dimension for s in r.scores] == list(DIMENSIONS)
     assert all(s.evidence_ids and s.confidence > 0 for s in r.scores)
-    assert all(s.rubric_version.endswith("@v1") for s in r.scores)
+    assert all(s.rubric_version == load_rubric(s.dimension)["rubric_version"] for s in r.scores)  # latest version
     assert r.gates is not None and r.gates.n_platforms >= 2 and r.gates.n_sources >= 3
     assert r.gates.est_hours == 120 and r.gates.risk_blockers == [] and r.gates.duplicate_product is None
     assert r.abstained == [] and set(r.evidence) >= {"card_c1#c0", "card_p6#c0"}

@@ -1,30 +1,30 @@
 {
   "dense": {
-    "recall@5": 0.4608,
-    "recall@10": 0.7002,
-    "mrr@10": 0.7501,
-    "ndcg@10": 0.6387,
-    "latency_p50_ms": 55.7
+    "recall@5": 0.3671,
+    "recall@10": 0.6039,
+    "mrr@10": 0.689,
+    "ndcg@10": 0.5757,
+    "latency_p50_ms": 56.2
   },
   "sparse": {
-    "recall@5": 0.4647,
-    "recall@10": 0.6142,
-    "mrr@10": 0.8201,
-    "ndcg@10": 0.5911,
-    "latency_p50_ms": 54.7
+    "recall@5": 0.2934,
+    "recall@10": 0.4911,
+    "mrr@10": 0.7641,
+    "ndcg@10": 0.5012,
+    "latency_p50_ms": 53.8
   },
   "hybrid": {
-    "recall@5": 0.4823,
-    "recall@10": 0.7458,
-    "mrr@10": 0.7932,
-    "ndcg@10": 0.6874,
-    "latency_p50_ms": 57.7
+    "recall@5": 0.3383,
+    "recall@10": 0.5761,
+    "mrr@10": 0.7604,
+    "ndcg@10": 0.5701,
+    "latency_p50_ms": 56.0
   },
   "hybrid_rerank": {
-    "recall@5": 0.5299,
-    "recall@10": 0.7953,
-    "mrr@10": 0.8682,
-    "ndcg@10": 0.7392,
-    "latency_p50_ms": 846.7
+    "recall@5": 0.3371,
+    "recall@10": 0.6163,
+    "mrr@10": 0.8289,
+    "ndcg@10": 0.6203,
+    "latency_p50_ms": 723.4
   }
 }
