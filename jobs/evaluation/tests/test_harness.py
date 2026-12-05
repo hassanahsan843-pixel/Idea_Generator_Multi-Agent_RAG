@@ -118,3 +118,13 @@ def test_training_data_excludes_the_verdict_set(name):
 
     text = (C.data_dir() / name).read_text()
     assert len(re.findall(r"^\s*-?\s*idea:\s*(.+)$", text, re.M)) == len(C.load_set()["cases"])
+
+
+def test_draft_review_is_recorded():
+    assert L.ask("?", lambda _: "", default="GO") == "GO"
+    assert L.record_method(None, True)["method"] == "reviewed AI draft"
+    assert L.record_method({"method": "reviewed AI draft"}, False)["method"] == "reviewed AI draft"
+    assert L.record_method(None, False)["method"] == "blind"
+    draft = C.load_json("labels_ai_draft.json")["labels"]
+    assert set(draft) == {c["id"] for c in C.load_set()["cases"]}
+    assert {v["label"] for v in draft.values()} <= set(C.LABELS)

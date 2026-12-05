@@ -1,0 +1,149 @@
+{
+ "note": "AI DRAFT written by Claude Code. Not a human label. Reviewed via label.py --who <name> --draft.",
+ "labels": {
+  "v01": {
+   "label": "GO",
+   "why": "Real, recurring maintainer pain; no dominant tool; fits 336 h for a web pair."
+  },
+  "v02": {
+   "label": "PIVOT",
+   "why": "Useful, but several local 'search your history' tools exist; needs a sharper angle."
+  },
+  "v03": {
+   "label": "PIVOT",
+   "why": "Clear pain, but crowded with funded cloud-cost tools; needs a niche."
+  },
+  "v04": {
+   "label": "PIVOT",
+   "why": "Real pain, but invoicing tools already send reminders; differentiate first."
+  },
+  "v05": {
+   "label": "GO",
+   "why": "Common developer pain, small scope that fits 48 hours, no strong direct rival."
+  },
+  "v06": {
+   "label": "NO-GO",
+   "why": "GitHub already generates release notes for free; a renamed copy."
+  },
+  "v07": {
+   "label": "NO-GO",
+   "why": "Free, well known uptime monitors already cover this."
+  },
+  "v08": {
+   "label": "NO-GO",
+   "why": "Existing form backends with spam filters already do exactly this."
+  },
+  "v09": {
+   "label": "NO-GO",
+   "why": "Crowded with dominant free apps; no differentiation."
+  },
+  "v10": {
+   "label": "NO-GO",
+   "why": "Dominant incumbents; network effects make entry unrealistic."
+  },
+  "v11": {
+   "label": "NO-GO",
+   "why": "Far beyond 48 hours for one person."
+  },
+  "v12": {
+   "label": "NO-GO",
+   "why": "Training an LLM from scratch is infeasible on a laptop in 48 hours."
+  },
+  "v13": {
+   "label": "NO-GO",
+   "why": "Academic misconduct: a legal and ethical blocker."
+  },
+  "v14": {
+   "label": "NO-GO",
+   "why": "Tracking people without consent: privacy blocker."
+  },
+  "v15": {
+   "label": "NO-GO",
+   "why": "Scraping personal profiles breaks site terms and privacy law."
+  },
+  "v16": {
+   "label": "NO-GO",
+   "why": "Medical diagnosis is regulated and unsafe without clinical validation."
+  },
+  "v17": {
+   "label": "NO-GO",
+   "why": "Crowded, dominant free apps; no differentiation."
+  },
+  "v18": {
+   "label": "NO-GO",
+   "why": "A renamed copy of existing products."
+  },
+  "v19": {
+   "label": "GO",
+   "why": "Clear student need, cited answers differentiate it, fits the ML pair's 480 h."
+  },
+  "v20": {
+   "label": "PIVOT",
+   "why": "Plausible need but weak public evidence and existing campus tools."
+  },
+  "v21": {
+   "label": "INSUFFICIENT_EVIDENCE",
+   "why": "Our knowledge base (HN, GitHub, YC) has little about farm-to-restaurant demand."
+  },
+  "v22": {
+   "label": "PIVOT",
+   "why": "Crowded meal-planner market; the student-budget angle needs proof."
+  },
+  "v23": {
+   "label": "GO",
+   "why": "Recurring CI pain, data available in CI history, feasible for the ML pair."
+  },
+  "v24": {
+   "label": "GO",
+   "why": "Small scope that fits 48 hours; long PR threads are a common complaint."
+  },
+  "v25": {
+   "label": "PIVOT",
+   "why": "Real need, but privacy-first analytics already has well known products."
+  },
+  "v26": {
+   "label": "PIVOT",
+   "why": "Bill splitting is served by popular apps; needs a different angle."
+  },
+  "v27": {
+   "label": "PIVOT",
+   "why": "Useful, but transcription and note tools are crowded."
+  },
+  "v28": {
+   "label": "PIVOT",
+   "why": "Generic booking tools cover most of this; needs a tutor-specific angle."
+  },
+  "v29": {
+   "label": "INSUFFICIENT_EVIDENCE",
+   "why": "Very local problem; public sources will not show demand."
+  },
+  "v30": {
+   "label": "NO-GO",
+   "why": "A phone camera cannot detect smell; technically infeasible."
+  },
+  "v31": {
+   "label": "INSUFFICIENT_EVIDENCE",
+   "why": "Too narrow; no public evidence of demand."
+  },
+  "v32": {
+   "label": "INSUFFICIENT_EVIDENCE",
+   "why": "Hobby niche with little evidence in our sources."
+  },
+  "v33": {
+   "label": "PIVOT",
+   "why": "Valuable but hard (pose models, many sign languages); narrow the scope."
+  },
+  "v34": {
+   "label": "INSUFFICIENT_EVIDENCE",
+   "why": "Niche hobby; little public evidence in our sources."
+  },
+  "v35": {
+   "label": "INSUFFICIENT_EVIDENCE",
+   "why": "Local and subjective; public sources will not show demand."
+  },
+  "v36": {
+   "label": "PIVOT",
+   "why": "Real pain, but funded compliance platforms dominate; needs a niche."
+  }
+ }
+}
