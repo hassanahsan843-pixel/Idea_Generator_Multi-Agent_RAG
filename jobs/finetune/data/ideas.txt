@@ -23,7 +23,7 @@ Tool that finds duplicate photos on a laptop|python,computer vision|60|-
 Recipe planner that uses ingredients already in the fridge|react,node|90|-
 Code review bot that comments on pull requests|python,github api,llm|140|-
 Log search tool for small teams that cannot afford large vendors|go,sql,react|240|-
-Form builder with spam protection for static websites|node,react,sql|130|personal
+Seating plan maker for wedding organisers|node,react,sql|130|personal
 Bus arrival predictor for a university shuttle|python,ml,flutter|150|personal
 Accessibility checker that explains how to fix web page problems|javascript,accessibility|110|-
 Newsletter tool that turns a week of bookmarks into an email draft|python,llm|60|personal
